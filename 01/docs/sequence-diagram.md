@@ -34,5 +34,5 @@ sequenceDiagram
     end
 
     Writer-->>CLI: events.jsonl
-    CLI-->>User: events.jsonl + run summary
+    CLI-->>User: events.jsonl + run summary on stdout
 ```

@@ -17,7 +17,7 @@ flowchart LR
     H --> I[write_jsonl]
     I --> J[events.jsonl]
 
-    I --> L[run summary]
-    K --> L[run summary]
-    M --> L[run summary]
+    I --> L[run summary stdout]
+    K --> L[run summary stdout]
+    M --> L[run summary stdout]
 ```

@@ -39,15 +39,13 @@ def _rule_inputs(args: argparse.Namespace) -> list[Path]:
     return rule_inputs
 
 
-def _write_summary(summary_path: Path, summary: object) -> None:
-    summary_path.parent.mkdir(parents=True, exist_ok=True)
-    summary_json = json.dumps(
+def _summary_json(summary: object) -> str:
+    return json.dumps(
         asdict(summary),
         ensure_ascii=False,
         indent=2,
         sort_keys=True,
     )
-    summary_path.write_text(f"{summary_json}\n", encoding="utf-8")
 
 
 def _run_detect(args: argparse.Namespace) -> int:
@@ -57,7 +55,7 @@ def _run_detect(args: argparse.Namespace) -> int:
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     write_result = write_jsonl(events, args.out)
-    _write_summary(args.summary, summarize_run(parse_result, write_result))
+    print(_summary_json(summarize_run(parse_result, write_result)))
     return 0
 
 
@@ -86,7 +84,6 @@ def build_parser() -> argparse.ArgumentParser:
         help="single JSON RuleSpec file",
     )
     detect_parser.add_argument("--out", required=True, type=Path)
-    detect_parser.add_argument("--summary", required=True, type=Path)
     detect_parser.add_argument("--detected-at", type=_parse_datetime)
     detect_parser.set_defaults(handler=_run_detect)
 

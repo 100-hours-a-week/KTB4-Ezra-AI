@@ -105,7 +105,10 @@ def test_detect_write_jsonl_is_idempotent_and_summary_exposes_parse_errors(
     assert replayed_event_ids == first_event_ids
 
 
-def test_cli_detect_writes_events_jsonl_and_run_summary(tmp_path: Path) -> None:
+def test_cli_detect_writes_events_jsonl_and_prints_run_summary(
+    tmp_path: Path,
+    capsys,
+) -> None:
     access_log = tmp_path / "access.log"
     access_log.write_text(
         f"{traefik_line_with()}\n"
@@ -122,7 +125,6 @@ def test_cli_detect_writes_events_jsonl_and_run_summary(tmp_path: Path) -> None:
     )
 
     events_path = tmp_path / "memory" / "events" / "events.jsonl"
-    summary_path = tmp_path / "memory" / "events" / "run-summary.json"
 
     exit_code = main(
         [
@@ -132,8 +134,6 @@ def test_cli_detect_writes_events_jsonl_and_run_summary(tmp_path: Path) -> None:
             str(rules_dir),
             "--out",
             str(events_path),
-            "--summary",
-            str(summary_path),
             "--detected-at",
             "2026-05-17T14:00:00Z",
         ]
@@ -146,7 +146,7 @@ def test_cli_detect_writes_events_jsonl_and_run_summary(tmp_path: Path) -> None:
     assert event["rule_id"] == "rule-1"
     assert event["detected_at"] == "2026-05-17T14:00:00Z"
 
-    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    summary = json.loads(capsys.readouterr().out)
     assert summary["record_count"] == 2
     assert summary["parse_error_count"] == 1
     assert summary["parse_issue_counts"]["json_decode"] == 1

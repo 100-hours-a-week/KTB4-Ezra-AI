@@ -7,12 +7,12 @@ from access_episodes import ParseLineError, parse_file, parse_line
 
 
 TRAEFIK_JSONL = (
-    '{"ClientAddr":"46.151.178.13:50812","ClientHost":"46.151.178.13",'
+    '{"ClientAddr":"198.51.100.24:50812","ClientHost":"198.51.100.24",'
     '"ClientPort":"50812","ClientUsername":"-","DownstreamContentSize":19,'
     '"DownstreamStatus":404,"Duration":17560,"GzipRatio":0,"OriginContentSize":0,'
     '"OriginDuration":0,"OriginStatus":0,"Overhead":17560,'
-    '"RequestAddr":"125.159.162.186:443","RequestContentSize":0,'
-    '"RequestCount":256619,"RequestHost":"125.159.162.186",'
+    '"RequestAddr":"203.0.113.10:443","RequestContentSize":0,'
+    '"RequestCount":256619,"RequestHost":"203.0.113.10",'
     '"RequestMethod":"PROPFIND","RequestPath":"/","RequestPort":"443",'
     '"RequestProtocol":"HTTP/1.1","RequestScheme":"https","RetryAttempts":0,'
     '"SpanId":"5ebb006a9dd3b5fe",'
@@ -22,17 +22,17 @@ TRAEFIK_JSONL = (
     '"TraceId":"a2d1d248526ecf0835cdce91e7ffed6c",'
     '"downstream_Content-Type":"text/plain; charset=utf-8",'
     '"downstream_X-Content-Type-Options":"nosniff","entryPointName":"websecure",'
-    '"level":"info","msg":"","request_Referer":"http://125.159.162.186:443/",'
-    '"request_User-Agent":"-","request_X-Forwarded-Host":"125.159.162.186:443",'
+    '"level":"info","msg":"","request_Referer":"http://203.0.113.10:443/",'
+    '"request_User-Agent":"-","request_X-Forwarded-Host":"203.0.113.10:443",'
     '"request_X-Forwarded-Port":"443","request_X-Forwarded-Proto":"https",'
     '"request_X-Forwarded-Server":"96750554cf92",'
-    '"request_X-Real-Ip":"46.151.178.13","time":"2026-05-17T22:49:03+09:00"}'
+    '"request_X-Real-Ip":"198.51.100.24","time":"2026-05-17T22:49:03+09:00"}'
 )
 TRAEFIK_RAW_SHA256 = (
-    "a8a0b1b979e5eaabb8ffb0308769fcad1884b407e0a589d8233a125392486242"
+    "5c9de6786d8e65d189e80aa4e56e6ba94b0ec96ffa1c8f81e2b8ad430f4a7038"
 )
 TRAEFIK_LOG_ID = (
-    "f27ac24381523626ad9e265607130dc48f5d9670ccb474252a77e3f48ca07b64"
+    "aa07994e68e75edb948e20c877bc823fba2df1a6179d1583bfbf548dfca45bf6"
 )
 
 
@@ -61,8 +61,8 @@ def test_parse_line_maps_traefik_jsonl_to_log_record() -> None:
     assert record.raw_sha256 == TRAEFIK_RAW_SHA256
     assert record.log_id == TRAEFIK_LOG_ID
     assert record.observed_at == datetime(2026, 5, 17, 13, 49, 3, tzinfo=UTC)
-    assert record.client_host == "46.151.178.13"
-    assert record.request_host == "125.159.162.186"
+    assert record.client_host == "198.51.100.24"
+    assert record.request_host == "203.0.113.10"
     assert record.request_method == "PROPFIND"
     assert record.request_path == "/"
     assert record.downstream_status == 404

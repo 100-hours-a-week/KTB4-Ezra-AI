@@ -14,15 +14,21 @@ memory
 ## Usage
 
 ```bash
+python -m venv venv
+source venv/bin/activate
 python -m pip install -e .
 
+# events.jsonl 은 --out 경로에 쓰고, run summary 는 stdout 으로 출력한다.
 access-episodes detect ./memory/logs/access.log \
   --rules ./rules \
-  --out ./memory/events/events.jsonl \
-  --summary ./memory/events/run-summary.json
+  --out ./memory/events/events.jsonl
+
+access-episodes detect ./memory/logs/access.log \
+  --rule ./rules/wp-login-probe.json \
+  --out ./memory/events/wp-login-probe.events.jsonl
 
 access-episodes detect ./memory/logs/access.log \
   --rule ./rules/wp-login-probe.json \
   --out ./memory/events/wp-login-probe.events.jsonl \
-  --summary ./memory/events/wp-login-probe.summary.json
+  > ./memory/events/wp-login-probe.summary.json
 ```

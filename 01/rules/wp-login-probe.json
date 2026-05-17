@@ -1,0 +1,17 @@
+{
+  "rule_id": "wp-login-probe",
+  "title": "WordPress login probe via plugin readme",
+  "level": 3,
+  "severity": "medium",
+  "category": "web",
+  "event_type": "probe",
+  "mitre_ids": [
+    "T1595"
+  ],
+  "kind": "match",
+  "match": {
+    "request_path": "/wp-content/plugins/smtp-mailer/readme.txt",
+    "downstream_status": 404,
+    "fields.request_Referer": "https://chat.seheon.kr/wp-login.php"
+  }
+}
