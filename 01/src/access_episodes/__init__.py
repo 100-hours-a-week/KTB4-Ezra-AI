@@ -15,6 +15,13 @@ from access_episodes.parser import (
     parse_file,
     parse_line,
 )
+from access_episodes.rules import load_rules
+from access_episodes.writer import (
+    RunSummary,
+    WriteJsonlResult,
+    summarize_run,
+    write_jsonl,
+)
 
 __all__ = [
     "Actor",
@@ -23,11 +30,16 @@ __all__ = [
     "LogRecord",
     "LogRef",
     "RuleSpec",
+    "RunSummary",
     "Target",
+    "WriteJsonlResult",
     "ParseFileResult",
     "ParseLineError",
     "detect",
     "event_id",
+    "load_rules",
     "parse_file",
     "parse_line",
+    "summarize_run",
+    "write_jsonl",
 ]
