@@ -8,6 +8,12 @@ from access_episodes.models import (
     Target,
     event_id,
 )
+from access_episodes.parser import (
+    ParseFileResult,
+    ParseLineError,
+    parse_file,
+    parse_line,
+)
 
 __all__ = [
     "Actor",
@@ -17,5 +23,9 @@ __all__ = [
     "LogRef",
     "RuleSpec",
     "Target",
+    "ParseFileResult",
+    "ParseLineError",
     "event_id",
+    "parse_file",
+    "parse_line",
 ]

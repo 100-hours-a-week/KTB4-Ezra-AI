@@ -23,6 +23,7 @@ flowchart LR
     A[Traefik JSONL log file] --> B[parse_file]
     B --> C[LogRecord]
     B --> K[parse_error_count]
+    B --> M[parse_issue_counts]
 
     D[RuleSpec files] --> E[load_rules]
     E --> F[RuleSpec]
@@ -36,6 +37,7 @@ flowchart LR
 
     I --> L[run summary]
     K --> L[run summary]
+    M --> L[run summary]
 ```
 
 ---
@@ -133,7 +135,8 @@ classDiagram
 - `kind=burst` 규칙의 윈도우는 실제 트리거 구간이다. 그룹핑 차원에 포함되지 않는 `Target` 필드는 대표값으로 추측하지 않고 `null` 로 둔다. 경로, 상태 코드, 메서드의 다양성은 `tags` 또는 `Evidence.log_refs` 를 통해 표현하고 복원한다.
 - `actor_key` 와 `target_key` 는 각각 `Actor` 와 `Target` 객체의 denormalized projection이며 인덱싱과 조인 키로만 쓴다. `target_key` 는 canonical `Target` 값에서 만들고, `null` 필드는 빈 문자열이나 `actor_key` 로 대체하지 않는다.
 - `actor_key` 와 `target_key` 는 타입 태그가 있는 projection part를 `|` 로 연결해 만든다. `None` 은 `n:`, 문자열은 `s:<length>:<value>`, 정수는 `i:<value>` 로 표현해 `None` 과 문자열 `"null"` 이 같은 키로 병합되지 않게 한다.
-- `parse_error_count > 0` 은 로그 truncation 또는 회피 가능성을 나타내는 보안 시그널이다. run summary에 항상 노출한다.
+- `parse_file` 은 JSON으로 해석 가능한 비정상 요청을 가능한 한 `LogRecord` 로 보존한다. `null`, 누락, 타입 불일치 같은 입력 흔들림은 canonical 필드에서는 빈 문자열 또는 안전한 정수 sentinel로 정규화하고, 원본 값은 `fields` 에 그대로 남긴다.
+- `parse_error_count` 는 `LogRecord` 로 만들 수 없어 drop된 줄의 수다. 원인은 `parse_issue_counts` 에 `{json_decode, missing_field, schema, datetime}` 형태로 분해해 run summary에 노출한다. `missing_field`, `schema`, `datetime` 은 레코드를 보존한 줄에서도 증가할 수 있다.
 
 ---
 

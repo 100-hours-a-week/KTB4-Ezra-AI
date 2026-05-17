@@ -104,9 +104,9 @@ class LogRecord(ContractModel):
     line_number: int = Field(ge=1)
     raw_sha256: HexSha256
     observed_at: datetime
-    client_host: NonEmptyString
-    request_host: NonEmptyString
-    request_method: NonEmptyString
+    client_host: str
+    request_host: str
+    request_method: str
     request_path: str
     downstream_status: HttpStatus
     user_agent: str
@@ -149,7 +149,6 @@ def _target_key(
 
 
 def _strip_input_string(value: Any) -> Any:
-    # before validators derive keys before ConfigDict(str_strip_whitespace=True) runs.
     if isinstance(value, str):
         return value.strip()
     return value
