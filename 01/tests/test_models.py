@@ -9,6 +9,7 @@ from access_episodes import (
     Evidence,
     LogRecord,
     LogRef,
+    RuleSpec,
     Target,
     event_id,
 )
@@ -20,6 +21,22 @@ OTHER_SHA = "b" * 64
 
 def log_ref(log_id: str = "log-1") -> LogRef:
     return LogRef(log_id=log_id, line_number=1, raw_sha256=SHA)
+
+
+def rule_payload(**overrides: object) -> dict[str, object]:
+    payload: dict[str, object] = {
+        "rule_id": "rule-1",
+        "title": "WordPress probe",
+        "level": 3,
+        "severity": "medium",
+        "category": "web",
+        "event_type": "probe",
+        "mitre_ids": ["T1595"],
+        "kind": "match",
+        "match": {"request_path": "/wp-login.php", "downstream_status": 404},
+    }
+    payload.update(overrides)
+    return payload
 
 
 def event_payload(**overrides: object) -> dict[str, object]:
@@ -204,6 +221,36 @@ def test_actor_and_target_keys_must_match_projection() -> None:
 def test_target_status_must_be_an_integer() -> None:
     with pytest.raises(ValidationError):
         Target(host=None, path="/login", method=None, status="404")
+
+
+def test_rule_sha256_is_derived_from_rule_content() -> None:
+    first = RuleSpec(**rule_payload())
+    repeated = RuleSpec(**rule_payload())
+    changed = RuleSpec(**rule_payload(title="Changed WordPress probe"))
+
+    assert first.rule_sha256 == repeated.rule_sha256
+    assert first.rule_sha256 != changed.rule_sha256
+
+
+def test_rule_sha256_rejects_external_input() -> None:
+    with pytest.raises(ValidationError):
+        RuleSpec(**rule_payload(rule_sha256=SHA))
+
+
+def test_rule_match_must_not_be_empty() -> None:
+    with pytest.raises(ValidationError):
+        RuleSpec(**rule_payload(match={}))
+
+
+def test_rule_match_rejects_unknown_unqualified_fields() -> None:
+    with pytest.raises(ValidationError, match="unknown match field"):
+        RuleSpec(**rule_payload(match={"request_pth": "/wp-login.php"}))
+
+
+def test_rule_match_normalizes_canonical_integer_fields() -> None:
+    rule = RuleSpec(**rule_payload(match={"downstream_status": "404"}))
+
+    assert rule.match == {"downstream_status": 404}
 
 
 def test_evidence_log_count_must_match_log_refs() -> None:

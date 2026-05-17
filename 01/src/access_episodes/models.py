@@ -1,13 +1,22 @@
 from __future__ import annotations
 
+import json
 from collections.abc import Iterable
 from datetime import UTC, datetime
 from hashlib import sha256
 from typing import Annotated, Any, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    computed_field,
+    field_validator,
+    model_validator,
+)
 
 EVENT_ID_VERSION = "event:v1"
+RULE_SHA256_VERSION = "rule:v1"
 _EVENT_ID_FIELD_SEPARATOR = "\x1f"
 _EVENT_ID_LOG_SEPARATOR = "\x1e"
 
@@ -15,6 +24,19 @@ HexSha256 = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 NonEmptyString = Annotated[str, Field(min_length=1)]
 HttpStatus = Annotated[int, Field(ge=0, le=599, strict=True)]
 RuleKind = Literal["match", "burst"]
+_MATCH_INT_FIELDS = frozenset({"line_number", "downstream_status"})
+_MATCH_STRING_FIELDS = frozenset(
+    {
+        "log_id",
+        "source",
+        "raw_sha256",
+        "client_host",
+        "request_host",
+        "request_method",
+        "request_path",
+        "user_agent",
+    }
+)
 
 
 def _projection_part(value: object) -> str:
@@ -79,6 +101,77 @@ def event_id(
         ]
     )
     return sha256(payload.encode("utf-8")).hexdigest()
+
+
+def _canonical_rule_json(value: Any) -> str:
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+
+
+def _coerce_match_int(field_name: str, value: Any) -> int:
+    if isinstance(value, int) and not isinstance(value, bool):
+        parsed = value
+    elif isinstance(value, str):
+        try:
+            parsed = int(value)
+        except ValueError as exc:
+            raise ValueError(f"{field_name} match value must be an integer") from exc
+    else:
+        raise ValueError(f"{field_name} match value must be an integer")
+
+    if field_name == "downstream_status" and not 0 <= parsed <= 599:
+        raise ValueError("downstream_status match value must be between 0 and 599")
+    if field_name == "line_number" and parsed < 1:
+        raise ValueError("line_number match value must be greater than or equal to 1")
+    return parsed
+
+
+def _normalize_match(match: dict[str, Any]) -> dict[str, Any]:
+    normalized: dict[str, Any] = {}
+    for field_name, expected in match.items():
+        if field_name.startswith("fields."):
+            raw_field_name = field_name.removeprefix("fields.")
+            if not raw_field_name:
+                raise ValueError("raw match fields must use fields.<name>")
+            normalized[field_name] = expected
+            continue
+
+        if field_name in _MATCH_INT_FIELDS:
+            normalized[field_name] = _coerce_match_int(field_name, expected)
+            continue
+
+        if field_name in _MATCH_STRING_FIELDS:
+            if not isinstance(expected, str):
+                raise ValueError(f"{field_name} match value must be a string")
+            normalized[field_name] = expected
+            continue
+
+        raise ValueError(
+            f"unknown match field: {field_name}; use a canonical LogRecord field "
+            "or fields.<raw_field>"
+        )
+
+    try:
+        _canonical_rule_json(normalized)
+    except TypeError as exc:
+        raise ValueError("match values must be JSON-serializable") from exc
+    return normalized
+
+
+def _rule_sha256(rule: RuleSpec) -> str:
+    payload = {
+        "rule_id": rule.rule_id,
+        "title": rule.title,
+        "level": rule.level,
+        "severity": rule.severity,
+        "category": rule.category,
+        "event_type": rule.event_type,
+        "mitre_ids": rule.mitre_ids,
+        "kind": rule.kind,
+        "match": rule.match,
+    }
+    rule_json = _canonical_rule_json(payload)
+    versioned = _EVENT_ID_FIELD_SEPARATOR.join([RULE_SHA256_VERSION, rule_json])
+    return sha256(versioned.encode("utf-8")).hexdigest()
 
 
 class ContractModel(BaseModel):
@@ -232,7 +325,6 @@ class Event(ContractModel):
 
 class RuleSpec(ContractModel):
     rule_id: NonEmptyString
-    rule_sha256: HexSha256
     title: NonEmptyString
     level: int = Field(ge=0)
     severity: NonEmptyString
@@ -240,4 +332,14 @@ class RuleSpec(ContractModel):
     event_type: NonEmptyString
     mitre_ids: list[str]
     kind: RuleKind
-    match: dict[str, Any]
+    match: dict[str, Any] = Field(min_length=1)
+
+    @field_validator("match", mode="after")
+    @classmethod
+    def normalize_match(cls, value: dict[str, Any]) -> dict[str, Any]:
+        return _normalize_match(value)
+
+    @computed_field
+    @property
+    def rule_sha256(self) -> str:
+        return _rule_sha256(self)

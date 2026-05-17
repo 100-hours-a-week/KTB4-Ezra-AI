@@ -8,6 +8,7 @@ from access_episodes.models import (
     Target,
     event_id,
 )
+from access_episodes.detector import detect
 from access_episodes.parser import (
     ParseFileResult,
     ParseLineError,
@@ -25,6 +26,7 @@ __all__ = [
     "Target",
     "ParseFileResult",
     "ParseLineError",
+    "detect",
     "event_id",
     "parse_file",
     "parse_line",
