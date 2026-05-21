@@ -1,5 +1,6 @@
 const ACCESS_TOKEN_KEY = "access_token";
 const ACCESS_TOKEN_EXPIRES_AT_KEY = "access_token_expires_at";
+const AUTH_CHANGED_EVENT = "auth-changed";
 
 export type StoredAccessToken = {
   token: string;
@@ -35,6 +36,7 @@ export function writeAccessToken({ token, expiresAt }: StoredAccessToken): void 
     ACCESS_TOKEN_EXPIRES_AT_KEY,
     expiresAt.toISOString(),
   );
+  window.dispatchEvent(new Event(AUTH_CHANGED_EVENT));
 }
 
 export function clearAccessToken(): void {
@@ -43,4 +45,22 @@ export function clearAccessToken(): void {
   }
   window.localStorage.removeItem(ACCESS_TOKEN_KEY);
   window.localStorage.removeItem(ACCESS_TOKEN_EXPIRES_AT_KEY);
+  window.dispatchEvent(new Event(AUTH_CHANGED_EVENT));
+}
+
+export function subscribeToAuthChange(listener: () => void): () => void {
+  if (typeof window === "undefined") {
+    return () => {};
+  }
+  const storageListener = (event: StorageEvent) => {
+    if (event.key === ACCESS_TOKEN_KEY || event.key === null) {
+      listener();
+    }
+  };
+  window.addEventListener(AUTH_CHANGED_EVENT, listener);
+  window.addEventListener("storage", storageListener);
+  return () => {
+    window.removeEventListener(AUTH_CHANGED_EVENT, listener);
+    window.removeEventListener("storage", storageListener);
+  };
 }

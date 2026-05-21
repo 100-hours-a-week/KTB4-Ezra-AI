@@ -1,5 +1,5 @@
 import { apiRequest } from "@/lib/api-client";
-import { writeAccessToken } from "@/lib/access-token";
+import { clearAccessToken, writeAccessToken } from "@/lib/access-token";
 
 export type SignupRequest = {
   email: string;
@@ -44,5 +44,13 @@ export async function loginRequest(values: LoginRequest): Promise<TokenResponse>
 }
 
 export async function logoutRequest(): Promise<void> {
-  await apiRequest<void>("/auth/logout", { method: "POST", auth: true });
+  try {
+    await apiRequest<void>("/auth/logout", { method: "POST", auth: true });
+  } finally {
+    clearAccessToken();
+  }
+}
+
+export async function getMeRequest(): Promise<UserResponse> {
+  return apiRequest<UserResponse>("/users/me", { auth: true });
 }
