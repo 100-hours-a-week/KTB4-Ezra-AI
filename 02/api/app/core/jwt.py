@@ -1,0 +1,27 @@
+from datetime import datetime, timedelta, timezone
+from uuid import uuid4
+
+import jwt
+
+JWT_SECRET = os.environ.get("JWT_SECRET", "secret")
+JWT_EXPIRES_MINUTES = int(os.environ.get("JWT_EXPIRES_MINUTES", "60"))
+
+
+def encode_token(user_id: int) -> tuple[str, str, datetime]:
+    now = datetime.now(timezone.utc)
+    exp = now + timedelta(minutes=JWT_EXPIRES_MINUTES)
+    jti = str(uuid4())
+    token = jwt.encode(
+        {
+            "sub": str(user_id),
+            "jti": jti,
+            "iat": now,
+            "exp": exp,
+        },
+        JWT_SECRET,
+    )
+    return token, jti, exp
+
+
+def decode_token(token: str) -> dict:
+    return jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
