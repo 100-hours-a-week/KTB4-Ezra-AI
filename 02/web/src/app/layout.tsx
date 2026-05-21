@@ -3,7 +3,7 @@ import { TopNavigation } from "@/components/top-navigation";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Ezra Articles",
+  title: "Education Community",
   description: "A simple vertical article feed built with Next.js.",
 };
 

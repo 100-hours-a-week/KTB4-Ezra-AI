@@ -26,12 +26,12 @@ export function generateMetadata({
 
     if (!post) {
       return {
-        title: "Post not found | Ezra Articles",
+        title: "Post not found | Education Community",
       };
     }
 
     return {
-      title: `${post.title} | Ezra Articles`,
+      title: `${post.title} | Education Community`,
       description: post.summary,
     };
   });

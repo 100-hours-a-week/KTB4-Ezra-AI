@@ -2,7 +2,7 @@ import { LoginPage } from "@/domains/Auth/containers/login-page";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Log in | Ezra Articles",
+  title: "Log in",
 };
 
 export default function Page() {
