@@ -1,0 +1,48 @@
+import { apiRequest } from "@/lib/api-client";
+import { writeAccessToken } from "@/lib/access-token";
+
+export type SignupRequest = {
+  email: string;
+  nickname: string;
+  password: string;
+};
+
+export type LoginRequest = {
+  email: string;
+  password: string;
+};
+
+export type UserResponse = {
+  id: number;
+  email: string;
+  nickname: string;
+  created_at: string;
+};
+
+export type TokenResponse = {
+  access_token: string;
+  expires_at: string;
+};
+
+export async function signupRequest(values: SignupRequest): Promise<UserResponse> {
+  return apiRequest<UserResponse>("/users", {
+    method: "POST",
+    body: values,
+  });
+}
+
+export async function loginRequest(values: LoginRequest): Promise<TokenResponse> {
+  const tokenResponse = await apiRequest<TokenResponse>("/auth/login", {
+    method: "POST",
+    body: values,
+  });
+  writeAccessToken({
+    token: tokenResponse.access_token,
+    expiresAt: new Date(tokenResponse.expires_at),
+  });
+  return tokenResponse;
+}
+
+export async function logoutRequest(): Promise<void> {
+  await apiRequest<void>("/auth/logout", { method: "POST", auth: true });
+}

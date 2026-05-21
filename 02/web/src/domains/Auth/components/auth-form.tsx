@@ -10,12 +10,17 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { loginRequest, signupRequest } from "@/domains/Auth/api";
 import type { AuthFormValues, AuthMode } from "@/domains/Auth/types";
+import { ApiError } from "@/lib/api-client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { type ReactNode, useState } from "react";
 import { useForm } from "react-hook-form";
 
 const passwordMinLength = 8;
+const nicknameMinLength = 2;
+const nicknameMaxLength = 8;
 
 const authContent = {
   login: {
@@ -28,7 +33,7 @@ const authContent = {
   },
   signup: {
     title: "Create account",
-    description: "Start with your name, email, and password.",
+    description: "Start with your nickname, email, and password.",
     submitLabel: "Create account",
     alternateText: "Already have an account?",
     alternateHref: "/login",
@@ -36,8 +41,29 @@ const authContent = {
   },
 } as const;
 
+function resolveErrorMessage(error: unknown, mode: AuthMode): string {
+  if (error instanceof ApiError) {
+    if (mode === "login" && error.status === 401) {
+      return "Email or password is incorrect.";
+    }
+    if (mode === "signup" && error.status === 409) {
+      return "An account with that email already exists.";
+    }
+    if (
+      error.detail &&
+      typeof error.detail === "object" &&
+      "detail" in error.detail &&
+      typeof (error.detail as { detail: unknown }).detail === "string"
+    ) {
+      return (error.detail as { detail: string }).detail;
+    }
+  }
+  return "Something went wrong. Please try again.";
+}
+
 export function AuthForm({ mode }: { mode: AuthMode }) {
-  const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
+  const router = useRouter();
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const isSignup = mode === "signup";
   const content = authContent[mode];
 
@@ -48,15 +74,29 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     register,
   } = useForm<AuthFormValues>({
     defaultValues: {
-      name: "",
+      nickname: "",
       email: "",
       password: "",
       confirmPassword: "",
     },
   });
 
-  const submitAuthForm = (values: AuthFormValues) => {
-    setSubmittedEmail(values.email);
+  const submitAuthForm = async (values: AuthFormValues) => {
+    setSubmitError(null);
+    try {
+      if (isSignup) {
+        await signupRequest({
+          email: values.email,
+          nickname: values.nickname,
+          password: values.password,
+        });
+      }
+      await loginRequest({ email: values.email, password: values.password });
+      router.push("/");
+      router.refresh();
+    } catch (error) {
+      setSubmitError(resolveErrorMessage(error, mode));
+    }
   };
 
   return (
@@ -68,14 +108,26 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
       <CardContent>
         <form className="space-y-5" onSubmit={handleSubmit(submitAuthForm)}>
           {isSignup ? (
-            <FieldGroup error={errors.name?.message} id="name" label="Name">
+            <FieldGroup
+              error={errors.nickname?.message}
+              id="nickname"
+              label="Nickname"
+            >
               <Input
-                aria-describedby={errors.name ? "name-error" : undefined}
-                aria-invalid={Boolean(errors.name)}
-                id="name"
+                aria-describedby={errors.nickname ? "nickname-error" : undefined}
+                aria-invalid={Boolean(errors.nickname)}
+                id="nickname"
                 type="text"
-                {...register("name", {
-                  required: isSignup ? "Enter your name." : false,
+                {...register("nickname", {
+                  required: isSignup ? "Enter your nickname." : false,
+                  minLength: {
+                    value: nicknameMinLength,
+                    message: `Use at least ${nicknameMinLength} characters.`,
+                  },
+                  maxLength: {
+                    value: nicknameMaxLength,
+                    message: `Use at most ${nicknameMaxLength} characters.`,
+                  },
                 })}
               />
             </FieldGroup>
@@ -143,9 +195,12 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
             </FieldGroup>
           ) : null}
 
-          {submittedEmail ? (
-            <p className="rounded-xl border border-stone-200 bg-stone-100 px-3 py-2 text-sm text-stone-600">
-              Submitted for {submittedEmail}.
+          {submitError ? (
+            <p
+              className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+              role="alert"
+            >
+              {submitError}
             </p>
           ) : null}
 
