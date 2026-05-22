@@ -1,14 +1,15 @@
-from pydantic import BaseModel
+from datetime import datetime
+
+from pydantic import BaseModel, Field
 
 
 class Comment(BaseModel):
-    id: int
-    author_id: int
-    title: str
-    summary: str
+    id: int = Field(frozen=True)
+    author_id: int = Field(frozen=True)
+    post_id: int = Field(frozen=True)
     content: str
-    created_at: str
-    updated_at: str
+    created_at: datetime = Field(frozen=True)
+    updated_at: datetime
 
 
 CREATE_COMMENT_TABLE_SQL = """

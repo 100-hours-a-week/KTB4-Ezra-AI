@@ -15,10 +15,10 @@
 | ✅   | PATCH  | /posts/{post_id}                            | 글 수정하기        | 글 상세 정보   |
 | ✅   | DELETE | /posts/{post_id}                            | 글 삭제하기        |                |
 |      |        |                                             |                    |                |
-| ❌   | GET    | /posts/{post_id}/comments                   | 모든 댓글 가져오기 | 댓글 리스트    |
-| ❌   | POST   | /posts/{post_id}/comments                   | 댓글 작성하기      |                |
-| ❌   | PATCH  | /posts/{post_id}/comments/{comment_id}      | 댓글 수정하기      | 수정된 댓글    |
-| ❌   | DELETE | /posts/{post_id}/comments/{comment_id}      | 댓글 삭제하기      |                |
+| ✅   | GET    | /posts/{post_id}/comments                   | 모든 댓글 가져오기 | 댓글 리스트    |
+| ✅   | POST   | /posts/{post_id}/comments                   | 댓글 작성하기      |                |
+| ✅   | PATCH  | /posts/{post_id}/comments/{comment_id}      | 댓글 수정하기      | 수정된 댓글    |
+| ✅   | DELETE | /posts/{post_id}/comments/{comment_id}      | 댓글 삭제하기      |                |
 |      |        |                                             |                    |                |
 | ❌   | PUT    | /posts/{post_id}/like                       | 글 좋아요          | 좋아요 수      |
 | ❌   | DELETE | /posts/{post_id}/like                       | 글 좋아요 취소     | 좋아요 수      |
