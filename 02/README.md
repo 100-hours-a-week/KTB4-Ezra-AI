@@ -20,7 +20,7 @@
 | ✅   | PATCH  | /posts/{post_id}/comments/{comment_id}      | 댓글 수정하기      | 수정된 댓글    |
 | ✅   | DELETE | /posts/{post_id}/comments/{comment_id}      | 댓글 삭제하기      |                |
 |      |        |                                             |                    |                |
-| ❌   | PUT    | /posts/{post_id}/like                       | 글 좋아요          | 좋아요 수      |
-| ❌   | DELETE | /posts/{post_id}/like                       | 글 좋아요 취소     | 좋아요 수      |
-| ❌   | PUT    | /posts/{post_id}/comments/{comment_id}/like | 댓글 좋아요        | 좋아요 수      |
-| ❌   | DELETE | /posts/{post_id}/comments/{comment_id}/like | 댓글 좋아요 취소   | 좋아요 수      |
+| ✅   | PUT    | /posts/{post_id}/like                       | 글 좋아요          | 좋아요 수      |
+| ✅   | DELETE | /posts/{post_id}/like                       | 글 좋아요 취소     | 좋아요 수      |
+| ✅   | PUT    | /posts/{post_id}/comments/{comment_id}/like | 댓글 좋아요        | 좋아요 수      |
+| ✅   | DELETE | /posts/{post_id}/comments/{comment_id}/like | 댓글 좋아요 취소   | 좋아요 수      |
