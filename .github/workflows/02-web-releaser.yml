@@ -1,0 +1,32 @@
+name: 02 Web Releaser
+
+on:
+  push:
+    branches: ["main"]
+    tags: ["v*.*.*"]
+    paths:
+      - "02/web/**"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "02/web/**"
+  workflow_dispatch:
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    steps:
+      - uses: seheon99/build-and-deploy@v1
+        with:
+          service-name: ktb-community-web
+          registry: ghcr.io/100-hours-a-week/ktb4-ezra-ai-web
+          context: 02/web
+          dry-run: ${{ github.event_name == 'pull_request' }}
+          ssh-host: ${{ secrets.SSH_HOST }}
+          ssh-user: ${{ secrets.SSH_USER }}
+          ssh-key: ${{ secrets.SSH_KEY }}
+          ssh-port: ${{ secrets.SSH_PORT || 22 }}
