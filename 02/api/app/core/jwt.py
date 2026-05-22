@@ -1,9 +1,11 @@
+import os
 from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
 import jwt
 
 JWT_SECRET = os.environ.get("JWT_SECRET", "secret")
+JWT_ALGORITHM = os.environ.get("JWT_ALGORITHM", "HS256")
 JWT_EXPIRES_MINUTES = int(os.environ.get("JWT_EXPIRES_MINUTES", "60"))
 
 
@@ -19,6 +21,7 @@ def encode_token(user_id: int) -> tuple[str, str, datetime]:
             "exp": exp,
         },
         JWT_SECRET,
+        algorithm=JWT_ALGORITHM,
     )
     return token, jti, exp
 
