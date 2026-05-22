@@ -1,7 +1,11 @@
 from fastapi import Depends, HTTPException
 
-from .repository import UserRepository, get_user_repository
-from .schema import UpdateUserRequestDto, UserResponseDto
+from app.domains.users.repository import (
+    UserRepository,
+    UserUpdateValues,
+    get_user_repository,
+)
+from app.domains.users.schema import UpdateUserRequestDto, UserResponseDto
 
 
 class UserService:
@@ -15,7 +19,7 @@ class UserService:
         return UserResponseDto.model_validate(user)
 
     def update(self, user_id: int, dto: UpdateUserRequestDto) -> UserResponseDto:
-        fields = dto.model_dump(exclude_unset=True, exclude_none=True)
+        fields = UserUpdateValues.model_validate(dto)
         try:
             updated = self.user_repository.update_user(user_id, fields)
         except Exception:

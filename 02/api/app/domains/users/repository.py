@@ -1,4 +1,4 @@
-from typing import NotRequired, Required, TypedDict
+from pydantic import BaseModel
 from sqlite3 import Connection
 from fastapi import Depends
 
@@ -6,15 +6,15 @@ from app.core.database import get_database_connection
 from .model import User
 
 
-class UserCreateValues(TypedDict):
-    email: Required[str]
-    nickname: Required[str]
-    passhash: Required[str]
+class UserCreateValues(BaseModel):
+    email: str
+    nickname: str
+    passhash: str
 
 
-class UserUpdateValues(TypedDict):
-    email: NotRequired[str]
-    nickname: NotRequired[str]
+class UserUpdateValues(BaseModel):
+    email: str | None = None
+    nickname: str | None = None
 
 
 class UserRepository:
@@ -24,7 +24,7 @@ class UserRepository:
     def create_user(self, user: UserCreateValues) -> User:
         cursor = self.conn.execute(
             "INSERT INTO users(email, nickname, passhash) VALUES(?, ?, ?) RETURNING id, email, nickname, passhash, created_at",
-            (user["email"], user["nickname"], user["passhash"]),
+            (user.email, user.nickname, user.passhash),
         )
         row = cursor.fetchone()
         self.conn.commit()
@@ -58,10 +58,20 @@ class UserRepository:
         user_id: int,
         user: UserUpdateValues,
     ) -> User | None:
-        fields = ", ".join(f"{key} = ?" for key in user.keys())
+        updates: list[tuple[str, str]] = []
+        if user.email is not None:
+            updates.append(("email", user.email))
+        if user.nickname is not None:
+            updates.append(("nickname", user.nickname))
+
+        if not updates:
+            raise ValueError("No fields to update")
+
+        fields = ", ".join(f"{column} = ?" for column, _ in updates)
+        values = tuple(value for _, value in updates)
         cursor = self.conn.execute(
             f"UPDATE users SET {fields} WHERE id = ? RETURNING id, email, nickname, passhash, created_at",
-            (*user.values(), user_id),
+            (*values, user_id),
         )
         row = cursor.fetchone()
         self.conn.commit()

@@ -4,7 +4,11 @@ from fastapi import Depends, HTTPException
 
 from app.core.jwt import encode_token
 from app.core.security import hash_password, verify_password
-from app.domains.users.repository import UserRepository, get_user_repository
+from app.domains.users.repository import (
+    UserCreateValues,
+    UserRepository,
+    get_user_repository,
+)
 from app.domains.users.schema import UserResponseDto
 from .repository import RevokedTokenRepository, get_revoked_token_repository
 from .schema import SigninDto, SignupDto, TokenResponseDto
@@ -22,18 +26,18 @@ class AuthService:
     def signup(self, values: SignupDto) -> UserResponseDto:
         try:
             user = self.user_repository.create_user(
-                {
-                    "email": values.email,
-                    "nickname": values.nickname,
-                    "passhash": hash_password(values.password),
-                }
+                UserCreateValues(
+                    email=str(values.email),
+                    nickname=values.nickname,
+                    passhash=hash_password(values.password),
+                )
             )
             return UserResponseDto.model_validate(user)
         except:
             raise HTTPException(409)
 
     def signin(self, values: SigninDto) -> TokenResponseDto:
-        user = self.user_repository.get_user(email=values.email)
+        user = self.user_repository.get_user(email=str(values.email))
         if user is None or not verify_password(values.password, user.passhash):
             raise HTTPException(401)
         token, _jti, exp = encode_token(user.id)
