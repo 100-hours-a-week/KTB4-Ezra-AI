@@ -54,3 +54,23 @@ export async function logoutRequest(): Promise<void> {
 export async function getMeRequest(): Promise<UserResponse> {
   return apiRequest<UserResponse>("/users/me", { auth: true });
 }
+
+export type UpdateMeRequest = {
+  email?: string;
+  nickname?: string;
+};
+
+export async function updateMeRequest(
+  values: UpdateMeRequest,
+): Promise<UserResponse> {
+  return apiRequest<UserResponse>("/users/me", {
+    method: "PATCH",
+    body: values,
+    auth: true,
+  });
+}
+
+export async function deleteMeRequest(): Promise<void> {
+  await apiRequest<void>("/users/me", { method: "DELETE", auth: true });
+  clearAccessToken();
+}

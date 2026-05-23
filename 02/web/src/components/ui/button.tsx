@@ -13,6 +13,8 @@ const buttonVariants = cva(
         outline:
           "border border-stone-300 bg-stone-50 text-stone-600 hover:border-stone-500 hover:text-stone-950",
         ghost: "text-stone-500 hover:bg-stone-200 hover:text-stone-950",
+        destructive:
+          "bg-red-600 text-white hover:bg-red-700",
       },
       size: {
         default: "h-10 px-4 py-2",

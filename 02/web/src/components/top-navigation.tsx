@@ -2,8 +2,9 @@
 
 import { Button } from "@/components/ui/button";
 import { logoutRequest } from "@/domains/Auth/api";
+import { AuthControls } from "@/domains/Auth/components/auth-controls";
 import { useCurrentUser } from "@/domains/Auth/hooks/use-current-user";
-import { LogOut, PencilLine } from "lucide-react";
+import { PencilLine } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -35,7 +36,7 @@ export function TopNavigation() {
   };
 
   return (
-    <header className="border-b border-stone-200 bg-stone-100">
+    <header className="bg-white shadow-sm">
       <div className="mx-auto flex h-16 w-full items-center justify-between px-5 sm:px-8">
         <Link className="text-base font-semibold text-stone-950" href="/">
           Edu Community
@@ -55,44 +56,5 @@ export function TopNavigation() {
         </nav>
       </div>
     </header>
-  );
-}
-
-function AuthControls({
-  currentUser,
-  isLoggingOut,
-  onLogout,
-}: {
-  currentUser: ReturnType<typeof useCurrentUser>;
-  isLoggingOut: boolean;
-  onLogout: () => void;
-}) {
-  if (currentUser.status === "loading") {
-    return <div aria-hidden="true" className="h-9 w-20" />;
-  }
-
-  if (currentUser.status === "authenticated") {
-    return (
-      <>
-        <span className="px-2 text-sm text-stone-700">
-          {currentUser.user.nickname}
-        </span>
-        <Button
-          aria-label="Log out"
-          disabled={isLoggingOut}
-          onClick={onLogout}
-          variant="outline"
-        >
-          <LogOut aria-hidden="true" size={16} />
-          Log out
-        </Button>
-      </>
-    );
-  }
-
-  return (
-    <Button asChild variant="outline">
-      <Link href="/login">Log in</Link>
-    </Button>
   );
 }

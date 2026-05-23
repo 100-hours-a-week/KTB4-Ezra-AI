@@ -13,7 +13,8 @@ import { useMemo, useState } from "react";
 import useSWR from "swr";
 
 const sortOptions = [
-  { label: "Recently", value: "recent" },
+  { label: "Most Recently", value: "recent" },
+  { label: "Most Liked", value: "liked" },
   { label: "Title A-Z", value: "title" },
 ] as const;
 
@@ -29,6 +30,8 @@ export function PostFeed() {
       switch (sortOption) {
         case "recent":
           return Date.parse(b.created_at) - Date.parse(a.created_at);
+        case "liked":
+          return b.likes_count - a.likes_count;
         case "title":
           return a.title.localeCompare(b.title);
       }
