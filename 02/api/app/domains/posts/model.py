@@ -1,10 +1,12 @@
 from datetime import datetime
 from pydantic import BaseModel, Field
 
+from app.domains.users.model import User
+
 
 class Post(BaseModel):
     id: int = Field(frozen=True)
-    author_id: int = Field(frozen=True)
+    author: User
     title: str
     summary: str | None
     content: str

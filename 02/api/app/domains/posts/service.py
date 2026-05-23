@@ -34,7 +34,7 @@ class PostService:
 
     def update_post(self, post_id: int, author: User, dto: PostUpdateDto):
         post = self.get_post(post_id)
-        if post.author_id != author.id:
+        if post.author.id != author.id:
             raise HTTPException(403)
 
         values = PostUpdateValues.model_validate(dto)
@@ -48,7 +48,7 @@ class PostService:
 
     def delete_post(self, post_id: int, author: User) -> None:
         post = self.get_post(post_id)
-        if post.author_id != author.id:
+        if post.author.id != author.id:
             raise HTTPException(403)
         if not self.post_repository.delete_post(post_id):
             raise HTTPException(404)

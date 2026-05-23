@@ -6,7 +6,7 @@ class User(BaseModel):
     id: int = Field(frozen=True)
     email: EmailStr
     nickname: str
-    passhash: str
+    passhash: str | None = None
     created_at: datetime = Field(frozen=True)
 
 

@@ -1,12 +1,14 @@
 from datetime import datetime
 from pydantic import BaseModel, ConfigDict, model_validator
 
+from app.domains.users.schema import UserResponseDto
+
 
 class PostResponseDto(BaseModel):
     model_config = ConfigDict(extra="forbid", from_attributes=True)
 
     id: int
-    author_id: int
+    author: UserResponseDto
     title: str
     summary: str | None
     content: str

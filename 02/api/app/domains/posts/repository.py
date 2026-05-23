@@ -1,10 +1,27 @@
 from pydantic import BaseModel, ConfigDict
-from sqlite3 import Connection
+from sqlite3 import Connection, Row
 from fastapi import Depends
 
 from app.core.database import get_database_connection
 from app.domains.posts.model import Post
 from app.domains.users.model import User
+
+_SELECT_POST_WITH_AUTHOR = """
+SELECT
+    posts.id            AS id,
+    posts.title         AS title,
+    posts.summary       AS summary,
+    posts.content       AS content,
+    posts.created_at    AS created_at,
+    posts.updated_at    AS updated_at,
+    author.id           AS author_id,
+    author.email        AS author_email,
+    author.nickname     AS author_nickname,
+    author.passhash     AS author_passhash,
+    author.created_at   AS author_created_at
+FROM posts
+INNER JOIN users author ON posts.author_id = author.id
+"""
 
 
 class PostCreateValues(BaseModel):
@@ -28,26 +45,47 @@ class PostRepository:
     def __init__(self, conn: Connection):
         self.conn = conn
 
+    def _row_to_post(self, row: Row) -> Post:
+        return Post(
+            id=row["id"],
+            title=row["title"],
+            summary=row["summary"],
+            content=row["content"],
+            created_at=row["created_at"],
+            updated_at=row["updated_at"],
+            author=User(
+                id=row["author_id"],
+                email=row["author_email"],
+                nickname=row["author_nickname"],
+                passhash=row["author_passhash"],
+                created_at=row["author_created_at"],
+            ),
+        )
+
     def create_post(self, post: PostCreateValues) -> Post:
         cursor = self.conn.execute(
-            "INSERT INTO posts(author_id, title, summary, content) VALUES(?, ?, ?, ?) RETURNING *",
+            "INSERT INTO posts(author_id, title, summary, content) VALUES(?, ?, ?, ?)",
             (post.author.id, post.title, post.summary, post.content),
         )
-        row = cursor.fetchone()
         self.conn.commit()
-        return Post.model_validate(dict(row))
+        assert cursor.lastrowid is not None
+        created = self.get_post(cursor.lastrowid)
+        assert created is not None
+        return created
 
     def get_posts(self) -> list[Post]:
-        cursor = self.conn.execute("SELECT * FROM posts")
-        rows = cursor.fetchall()
-        return [Post.model_validate(dict(row)) for row in rows]
+        cursor = self.conn.execute(_SELECT_POST_WITH_AUTHOR)
+        return [self._row_to_post(row) for row in cursor.fetchall()]
 
     def get_post(self, post_id: int) -> Post | None:
-        cursor = self.conn.execute("SELECT * FROM posts WHERE id = ?", (post_id,))
+        cursor = self.conn.execute(
+            _SELECT_POST_WITH_AUTHOR + " WHERE posts.id = ?",
+            (post_id,),
+        )
         row = cursor.fetchone()
         if row is None:
             return None
-        return Post.model_validate(dict(row))
+        return self._row_to_post(row)
 
     def update_post(
         self,
@@ -67,15 +105,12 @@ class PostRepository:
 
         fields = ", ".join(f"{column} = ?" for column, _ in updates)
         values = tuple(value for _, value in updates)
-        cursor = self.conn.execute(
+        self.conn.execute(
             f"UPDATE posts SET {fields}, updated_at = CURRENT_TIMESTAMP WHERE id = ? RETURNING *",
             (*values, post_id),
         )
-        row = cursor.fetchone()
         self.conn.commit()
-        if row is None:
-            return None
-        return Post.model_validate(dict(row))
+        return self.get_post(post_id)
 
     def delete_post(self, post_id: int) -> bool:
         cur = self.conn.execute("DELETE FROM posts WHERE id = ?", (post_id,))
