@@ -19,7 +19,7 @@ export function NewPostPage() {
             Create new post
           </h1>
           <p className="mt-3 text-base leading-7 text-stone-600">
-            Write a title, summary, tags, and content.
+            Write a title, summary, and content.
           </p>
         </header>
 

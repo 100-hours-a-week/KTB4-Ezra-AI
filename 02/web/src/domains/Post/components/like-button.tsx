@@ -1,12 +1,23 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import {
+  likeCommentRequest,
+  likePostRequest,
+  unlikeCommentRequest,
+  unlikePostRequest,
+} from "@/domains/Post/api";
+import { useCurrentUser } from "@/domains/Auth/hooks/use-current-user";
 import { cn } from "@/lib/utils";
 import { Heart } from "lucide-react";
 import { useState } from "react";
 
+export type LikeTarget =
+  | { kind: "post"; postId: number }
+  | { kind: "comment"; postId: number; commentId: number };
+
 type LikeButtonProps = {
-  initialLikes: number;
+  target: LikeTarget;
   targetLabel: string;
   className?: string;
 };
@@ -15,13 +26,41 @@ function formatLikeCount(likes: number) {
   return `${likes} ${likes === 1 ? "like" : "likes"}`;
 }
 
+async function toggleLike(target: LikeTarget, isLiked: boolean) {
+  if (target.kind === "post") {
+    return isLiked
+      ? unlikePostRequest(target.postId)
+      : likePostRequest(target.postId);
+  }
+  return isLiked
+    ? unlikeCommentRequest(target.postId, target.commentId)
+    : likeCommentRequest(target.postId, target.commentId);
+}
+
 export function LikeButton({
-  initialLikes,
+  target,
   targetLabel,
   className,
 }: LikeButtonProps) {
+  const currentUser = useCurrentUser();
   const [isLiked, setIsLiked] = useState(false);
-  const likeCount = initialLikes + (isLiked ? 1 : 0);
+  const [likes, setLikes] = useState(0);
+  const [isPending, setIsPending] = useState(false);
+
+  const isAuthenticated = currentUser.status === "authenticated";
+  const disabled = !isAuthenticated || isPending;
+
+  const handleClick = async () => {
+    if (disabled) return;
+    setIsPending(true);
+    try {
+      const response = await toggleLike(target, isLiked);
+      setIsLiked((value) => !value);
+      setLikes(response.likes);
+    } finally {
+      setIsPending(false);
+    }
+  };
 
   return (
     <Button
@@ -32,16 +71,17 @@ export function LikeButton({
         isLiked && "text-stone-950",
         className,
       )}
+      disabled={disabled}
       size="sm"
       type="button"
       variant="ghost"
-      onClick={() => setIsLiked((currentValue) => !currentValue)}
+      onClick={handleClick}
     >
       <Heart
         aria-hidden="true"
         className={cn("size-4", isLiked && "fill-stone-900 text-stone-900")}
       />
-      {formatLikeCount(likeCount)}
+      {formatLikeCount(likes)}
     </Button>
   );
 }

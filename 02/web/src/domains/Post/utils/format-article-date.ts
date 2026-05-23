@@ -4,5 +4,5 @@ export function formatArticleDate(createdAt: string) {
     day: "numeric",
     year: "numeric",
     timeZone: "UTC",
-  }).format(new Date(`${createdAt}T00:00:00Z`));
+  }).format(new Date(createdAt));
 }
