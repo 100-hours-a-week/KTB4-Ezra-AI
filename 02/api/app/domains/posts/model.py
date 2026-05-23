@@ -10,6 +10,8 @@ class Post(BaseModel):
     title: str
     summary: str | None
     content: str
+    comments_count: int = 0
+    likes_count: int = 0
     created_at: datetime = Field(frozen=True)
     updated_at: datetime
 

@@ -14,13 +14,23 @@ SELECT
     posts.content       AS content,
     posts.created_at    AS created_at,
     posts.updated_at    AS updated_at,
+
     author.id           AS author_id,
     author.email        AS author_email,
     author.nickname     AS author_nickname,
     author.passhash     AS author_passhash,
-    author.created_at   AS author_created_at
+    author.created_at   AS author_created_at,
+
+    COALESCE(comments_count.count, 0)   AS comments_count,
+    COALESCE(likes_count.count, 0)      AS likes_count
 FROM posts
-INNER JOIN users author ON posts.author_id = author.id
+INNER JOIN users AS author ON posts.author_id = author.id
+LEFT JOIN (
+    SELECT post_id, COUNT(*) AS count FROM comments GROUP BY post_id
+) AS comments_count ON comments_count.post_id = posts.id
+LEFT JOIN (
+    SELECT post_id, COUNT(*) AS count FROM post_likes GROUP BY post_id
+) AS likes_count ON likes_count.post_id = posts.id
 """
 
 
@@ -51,6 +61,8 @@ class PostRepository:
             title=row["title"],
             summary=row["summary"],
             content=row["content"],
+            comments_count=row["comments_count"],
+            likes_count=row["likes_count"],
             created_at=row["created_at"],
             updated_at=row["updated_at"],
             author=User(

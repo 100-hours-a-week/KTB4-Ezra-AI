@@ -12,6 +12,8 @@ class PostResponseDto(BaseModel):
     title: str
     summary: str | None
     content: str
+    comments_count: int
+    likes_count: int
     created_at: datetime
     updated_at: datetime
 
