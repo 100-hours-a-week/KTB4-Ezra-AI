@@ -12,7 +12,7 @@ class RevokedTokenRepository:
 
     def add(self, jti: str, expires_at: datetime) -> None:
         self.conn.execute(
-            "INSERT OR IGNORE INTO revoked_tokens(jti, expires_at) VALUES(?, ?)",
+            "INSERT INTO revoked_tokens(jti, expires_at) VALUES(?, ?) ON CONFLICT(jti) DO NOTHING",
             (jti, expires_at.isoformat()),
         )
         self.conn.commit()
