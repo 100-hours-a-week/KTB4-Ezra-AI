@@ -7,9 +7,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { listPostsRequest, type Post } from "@/domains/Post/api";
+import { listPostsRequest } from "@/domains/Post/api";
 import { PostCard } from "@/domains/Post/components/post-card";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import useSWR from "swr";
 
 const sortOptions = [
   { label: "Recently", value: "recent" },
@@ -18,37 +19,13 @@ const sortOptions = [
 
 type SortOption = (typeof sortOptions)[number]["value"];
 
-type FeedState =
-  | { status: "loading" }
-  | { status: "error"; message: string }
-  | { status: "ready"; posts: Post[] };
-
 export function PostFeed() {
-  const [feedState, setFeedState] = useState<FeedState>({ status: "loading" });
+  const { data: posts, error, isLoading } = useSWR("/posts", listPostsRequest);
   const [sortOption, setSortOption] = useState<SortOption>("recent");
 
-  useEffect(() => {
-    let cancelled = false;
-    listPostsRequest()
-      .then((posts) => {
-        if (cancelled) return;
-        setFeedState({ status: "ready", posts });
-      })
-      .catch(() => {
-        if (cancelled) return;
-        setFeedState({
-          status: "error",
-          message: "Could not load posts. Please try again.",
-        });
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
   const visiblePosts = useMemo(() => {
-    if (feedState.status !== "ready") return [];
-    return [...feedState.posts].sort((a, b) => {
+    if (!posts) return [];
+    return [...posts].sort((a, b) => {
       switch (sortOption) {
         case "recent":
           return Date.parse(b.created_at) - Date.parse(a.created_at);
@@ -56,7 +33,7 @@ export function PostFeed() {
           return a.title.localeCompare(b.title);
       }
     });
-  }, [feedState, sortOption]);
+  }, [posts, sortOption]);
 
   return (
     <main className="overflow-y-auto px-5 py-8 text-stone-950 sm:px-8">
@@ -79,22 +56,22 @@ export function PostFeed() {
           </Select>
         </div>
 
-        {feedState.status === "loading" ? (
+        {isLoading ? (
           <p className="py-8 text-center text-sm text-stone-500">
             Loading posts.
           </p>
         ) : null}
 
-        {feedState.status === "error" ? (
+        {error && !posts ? (
           <p
             className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
             role="alert"
           >
-            {feedState.message}
+            Could not load posts. Please try again.
           </p>
         ) : null}
 
-        {feedState.status === "ready" ? (
+        {posts ? (
           visiblePosts.length === 0 ? (
             <p className="py-8 text-center text-sm text-stone-500">
               No posts yet.
