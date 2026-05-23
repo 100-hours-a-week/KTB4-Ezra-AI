@@ -19,6 +19,7 @@ export type LikeTarget =
 type LikeButtonProps = {
   target: LikeTarget;
   targetLabel: string;
+  initialLikes?: number;
   className?: string;
 };
 
@@ -40,11 +41,12 @@ async function toggleLike(target: LikeTarget, isLiked: boolean) {
 export function LikeButton({
   target,
   targetLabel,
+  initialLikes = 0,
   className,
 }: LikeButtonProps) {
   const currentUser = useCurrentUser();
   const [isLiked, setIsLiked] = useState(false);
-  const [likes, setLikes] = useState(0);
+  const [likes, setLikes] = useState(initialLikes);
   const [isPending, setIsPending] = useState(false);
 
   const isAuthenticated = currentUser.status === "authenticated";
