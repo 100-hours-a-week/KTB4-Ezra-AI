@@ -25,6 +25,9 @@ jobs:
           service-name: ktb-community-api
           registry: ghcr.io/100-hours-a-week/ktb4-ezra-ai-api
           context: 02/api
+          build-args: |
+            OPENAI_BASE_URL=https://100.77.120.106
+            OPENAI_DEFAULT_MODEL=gemma4:e4b
           dry-run: ${{ github.event_name == 'pull_request' }}
           ssh-host: ${{ secrets.SSH_HOST }}
           ssh-user: ${{ secrets.SSH_USER }}
