@@ -18,6 +18,7 @@
 | ✅   | GET    | /posts/{post_id}                            | 글 상세 가져오기   | 글 상세 정보   |
 | ✅   | PATCH  | /posts/{post_id}                            | 글 수정하기        | 글 상세 정보   |
 | ✅   | DELETE | /posts/{post_id}                            | 글 삭제하기        |                |
+| ✅   | POST   | /posts/summary                              | 글 요약하기        |                |
 |      |        |                                             |                    |                |
 | ✅   | GET    | /posts/{post_id}/comments                   | 모든 댓글 가져오기 | 댓글 리스트    |
 | ✅   | POST   | /posts/{post_id}/comments                   | 댓글 작성하기      |                |
