@@ -1,6 +1,6 @@
 import { clearAccessToken, readAccessToken } from "@/lib/access-token";
 
-const DEFAULT_BASE_URL = "http://localhost:8000";
+const DEFAULT_BASE_URL = "https://api.community.seheon.kr";
 
 export type ApiRequestOptions = {
   method?: "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
