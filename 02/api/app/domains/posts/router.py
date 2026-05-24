@@ -59,7 +59,7 @@ def delete_post(
 
 
 @router.post("/posts/summary", response_class=StreamingResponse)
-def summarize_post(
+async def summarize_post(
     request: PostSummarizeDto,
     user: User = Depends(get_current_user),
     post_service: PostService = Depends(get_post_service),
