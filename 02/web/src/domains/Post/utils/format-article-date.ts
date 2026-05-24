@@ -1,7 +1,6 @@
 export function formatArticleDate(createdAt: string) {
-  const seconds = Math.floor(
-    (Date.now() - new Date(createdAt).getTime()) / 1000,
-  );
+  const utc = createdAt.endsWith("Z") ? createdAt : createdAt + "Z";
+  const seconds = Math.floor((Date.now() - new Date(utc).getTime()) / 1000);
 
   if (seconds < 60) return "방금 전";
 
