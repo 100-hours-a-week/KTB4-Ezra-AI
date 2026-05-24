@@ -68,3 +68,4 @@ async def summarize_post(
         post_service.summarize_post(user, request),
         media_type="text/plain",
     )
+
