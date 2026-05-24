@@ -1,4 +1,4 @@
-import { apiRequest } from "@/lib/api-client";
+import { apiRequest, apiStreamRequest } from "@/lib/api-client";
 
 export type Post = {
   id: number;
@@ -99,6 +99,19 @@ export async function deleteCommentRequest(
   return apiRequest<void>(`/posts/${postId}/comments/${commentId}`, {
     method: "DELETE",
     auth: true,
+  });
+}
+
+export async function summarizePostRequest(
+  title: string,
+  content: string,
+  signal?: AbortSignal,
+): Promise<ReadableStreamDefaultReader<Uint8Array>> {
+  return apiStreamRequest("/posts/summary", {
+    method: "POST",
+    body: { title, content },
+    auth: true,
+    signal,
   });
 }
 
