@@ -1,7 +1,13 @@
 from fastapi import APIRouter, Depends, status
+from fastapi.responses import StreamingResponse
 
 from app.core.auth import get_current_user
-from app.domains.posts.schema import PostResponseDto, PostCreateDto, PostUpdateDto
+from app.domains.posts.schema import (
+    PostResponseDto,
+    PostCreateDto,
+    PostUpdateDto,
+    PostSummarizeDto,
+)
 from app.domains.posts.service import PostService, get_post_service
 from app.domains.users.model import User
 
@@ -50,3 +56,15 @@ def delete_post(
     post_service: PostService = Depends(get_post_service),
 ) -> None:
     post_service.delete_post(post_id, user)
+
+
+@router.post("/post/summary", response_class=StreamingResponse)
+def summarize_post(
+    request: PostSummarizeDto,
+    user: User = Depends(get_current_user),
+    post_service: PostService = Depends(get_post_service),
+):
+    return StreamingResponse(
+        post_service.summarize_post(user, request),
+        media_type="text/plain",
+    )

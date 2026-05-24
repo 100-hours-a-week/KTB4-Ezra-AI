@@ -1,4 +1,7 @@
 from fastapi import Depends, HTTPException
+from httpx import AsyncClient
+import os
+import json
 
 from app.domains.posts.repository import (
     PostRepository,
@@ -6,12 +9,13 @@ from app.domains.posts.repository import (
     PostUpdateValues,
     get_post_repository,
 )
-from app.domains.posts.schema import PostCreateDto, PostUpdateDto
+from app.domains.posts.schema import PostCreateDto, PostUpdateDto, PostSummarizeDto
 from app.domains.users.model import User
 
 
 class PostService:
-    def __init__(self, post_repository: PostRepository):
+    def __init__(self, fetcher: AsyncClient, post_repository: PostRepository):
+        self.fetcher = fetcher
         self.post_repository = post_repository
 
     def get_posts(self):
@@ -53,8 +57,42 @@ class PostService:
         if not self.post_repository.delete_post(post_id):
             raise HTTPException(404)
 
+    async def summarize_post(self, author: User, dto: PostSummarizeDto):
+        host = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com")
+        model = os.environ.get("OPENAI_DEFAULT_MODEL", "gpt-5.4-nano")
+        url = f"{host}/v1/chat/completions"
+        payload: dict[str, object] = {
+            "model": model,
+            "messages": [
+                {
+                    "role": "system",
+                    "content": "You are a Korean writer. Summarize the following content in two or three lines of Korean.",
+                },
+                {
+                    "role": "user",
+                    "content": f"Writing of {author.nickname}\n\n{dto.content}",
+                },
+            ],
+            "stream": True,
+        }
+        async with self.fetcher.stream("POST", url, json=payload) as response:
+            response.raise_for_status()
+            async for line in response.aiter_lines():
+                if not line.startswith("data: "):
+                    continue
+
+                data_str = line[len("data: ") :]
+                if data_str.strip() == "[DONE]":
+                    break
+
+                data_json = json.loads(data_str)
+                content = data_json["choices"][0]["delta"].get("content")
+                if content:
+                    yield content
+
 
 def get_post_service(
+    fetcher: AsyncClient = Depends(lambda: AsyncClient(timeout=60.0)),
     post_repository: PostRepository = Depends(get_post_repository),
 ) -> PostService:
-    return PostService(post_repository)
+    return PostService(fetcher, post_repository)

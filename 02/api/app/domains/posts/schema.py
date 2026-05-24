@@ -38,3 +38,14 @@ class PostUpdateDto(BaseModel):
         if not self.model_dump(exclude_unset=True, exclude_none=True):
             raise ValueError("At least one field must be provided")
         return self
+
+
+class PostSummarizeDto(BaseModel):
+    title: str
+    content: str
+
+    @model_validator(mode="after")
+    def required_content_length(self):
+        if len(self.content) < 24:
+            raise ValueError("At least 24 content characters")
+        return self
