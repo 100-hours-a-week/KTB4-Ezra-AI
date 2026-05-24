@@ -75,24 +75,32 @@ class PostService:
             ],
             "stream": True,
         }
-        async with self.fetcher.stream("POST", url, json=payload) as response:
-            response.raise_for_status()
-            async for line in response.aiter_lines():
-                if not line.startswith("data: "):
-                    continue
+        try:
+            async with self.fetcher.stream("POST", url, json=payload) as response:
+                response.raise_for_status()
+                async for line in response.aiter_lines():
+                    if not line.startswith("data: "):
+                        continue
 
-                data_str = line[len("data: ") :]
-                if data_str.strip() == "[DONE]":
-                    break
+                    data_str = line[len("data: ") :]
+                    if data_str.strip() == "[DONE]":
+                        break
 
-                data_json = json.loads(data_str)
-                content = data_json["choices"][0]["delta"].get("content")
-                if content:
-                    yield content
+                    data_json = json.loads(data_str)
+                    content = data_json["choices"][0]["delta"].get("content")
+                    if content:
+                        yield content
+        except Exception:
+            return
+
+
+async def get_http_client():
+    async with AsyncClient(timeout=60.0) as client:
+        yield client
 
 
 def get_post_service(
-    fetcher: AsyncClient = Depends(lambda: AsyncClient(timeout=60.0)),
+    fetcher: AsyncClient = Depends(get_http_client),
     post_repository: PostRepository = Depends(get_post_repository),
 ) -> PostService:
     return PostService(fetcher, post_repository)
