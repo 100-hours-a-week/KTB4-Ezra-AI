@@ -1,9 +1,27 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
+import { useCurrentUser } from "@/domains/Auth/hooks/use-current-user";
 import { NewPostForm } from "@/domains/Post/components/new-post-form";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 
 export function NewPostPage() {
+  const router = useRouter();
+  const currentUser = useCurrentUser();
+
+  useEffect(() => {
+    if (currentUser.status === "anonymous") {
+      router.replace("/login");
+    }
+  }, [currentUser.status, router]);
+
+  if (currentUser.status !== "authenticated") {
+    return null;
+  }
+
   return (
     <main className="min-h-screen px-5 py-8 text-stone-950 sm:px-8">
       <section className="mx-auto w-full max-w-2xl">
