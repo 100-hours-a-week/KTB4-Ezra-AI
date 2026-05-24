@@ -25,6 +25,8 @@ jobs:
           service-name: ktb-community-web
           registry: ghcr.io/100-hours-a-week/ktb4-ezra-ai-web
           context: 02/web
+          build-args: |
+            NEXT_PUBLIC_API_BASE_URL=https://api.community.seheon.kr
           dry-run: ${{ github.event_name == 'pull_request' }}
           ssh-host: ${{ secrets.SSH_HOST }}
           ssh-user: ${{ secrets.SSH_USER }}
