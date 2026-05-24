@@ -1,3 +1,7 @@
+## 절찬 배포 중!!
+
+여기서 확인하세요: [링크](https://community.seheon.kr)
+
 ## API Spec
 
 | DONE | Method | Path                                        | Description        | Response       |
