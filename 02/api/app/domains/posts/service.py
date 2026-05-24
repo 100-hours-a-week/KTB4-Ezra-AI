@@ -66,11 +66,11 @@ class PostService:
             "messages": [
                 {
                     "role": "system",
-                    "content": "You are a Korean writer. Summarize the following content in two or three lines of Korean.",
+                    "content": "You are a Korean Writing Curator. Summarize the following content for readers in two or three sentences of Korean without line feeds.",
                 },
                 {
                     "role": "user",
-                    "content": f"Writing of {author.nickname}\n\n{dto.content}",
+                    "content": f"Writing of {author.nickname}\n\nTitle: {dto.title}\nContent: {dto.content}",
                 },
             ],
             "stream": True,
