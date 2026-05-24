@@ -1,7 +1,5 @@
 import { clearAccessToken, readAccessToken } from "@/lib/access-token";
 
-const DEFAULT_BASE_URL = "https://api.community.seheon.kr";
-
 export type ApiRequestOptions = {
   method?: "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
   body?: unknown;
@@ -22,7 +20,7 @@ export class ApiError extends Error {
 }
 
 function resolveBaseUrl(): string {
-  return process.env.NEXT_PUBLIC_API_BASE_URL ?? DEFAULT_BASE_URL;
+  return process.env.NEXT_PUBLIC_API_BASE_URL!;
 }
 
 export async function apiRequest<TResponse>(
