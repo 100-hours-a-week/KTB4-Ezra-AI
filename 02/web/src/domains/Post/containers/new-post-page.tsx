@@ -10,16 +10,16 @@ export function NewPostPage() {
         <Button asChild className="mb-8" variant="outline">
           <Link href="/">
             <ArrowLeft aria-hidden="true" size={16} />
-            Back
+            뒤로
           </Link>
         </Button>
 
         <header className="mb-8">
           <h1 className="text-4xl font-semibold leading-tight">
-            Create new post
+            새 글 작성
           </h1>
           <p className="mt-3 text-base leading-7 text-stone-600">
-            Write a title, summary, and content.
+            제목, 요약, 내용을 작성하세요.
           </p>
         </header>
 

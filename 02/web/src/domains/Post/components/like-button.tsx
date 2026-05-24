@@ -24,7 +24,7 @@ type LikeButtonProps = {
 };
 
 function formatLikeCount(likes: number) {
-  return `${likes} ${likes === 1 ? "like" : "likes"}`;
+  return `${likes}`;
 }
 
 async function toggleLike(target: LikeTarget, isLiked: boolean) {
@@ -66,7 +66,7 @@ export function LikeButton({
 
   return (
     <Button
-      aria-label={isLiked ? `Unlike ${targetLabel}` : `Like ${targetLabel}`}
+      aria-label={isLiked ? `${targetLabel} 좋아요 취소` : `${targetLabel} 좋아요`}
       aria-pressed={isLiked}
       className={cn(
         "h-8 px-2 text-stone-500 hover:text-stone-950",

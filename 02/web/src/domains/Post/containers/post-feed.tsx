@@ -13,9 +13,9 @@ import { useMemo, useState } from "react";
 import useSWR from "swr";
 
 const sortOptions = [
-  { label: "Most Recently", value: "recent" },
-  { label: "Most Liked", value: "liked" },
-  { label: "Title A-Z", value: "title" },
+  { label: "최신순", value: "recent" },
+  { label: "좋아요순", value: "liked" },
+  { label: "제목순", value: "title" },
 ] as const;
 
 type SortOption = (typeof sortOptions)[number]["value"];
@@ -46,7 +46,7 @@ export function PostFeed() {
             value={sortOption}
             onValueChange={(value) => setSortOption(value as SortOption)}
           >
-            <SelectTrigger aria-label="Sort posts">
+            <SelectTrigger aria-label="게시글 정렬">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -61,7 +61,7 @@ export function PostFeed() {
 
         {isLoading ? (
           <p className="py-8 text-center text-sm text-stone-500">
-            Loading posts.
+            게시글을 불러오는 중.
           </p>
         ) : null}
 
@@ -70,14 +70,14 @@ export function PostFeed() {
             className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
             role="alert"
           >
-            Could not load posts. Please try again.
+            게시글을 불러올 수 없습니다. 다시 시도해 주세요.
           </p>
         ) : null}
 
         {posts ? (
           visiblePosts.length === 0 ? (
             <p className="py-8 text-center text-sm text-stone-500">
-              No posts yet.
+              아직 게시글이 없습니다.
             </p>
           ) : (
             <div className="divide-y divide-stone-200 border-y border-stone-200">

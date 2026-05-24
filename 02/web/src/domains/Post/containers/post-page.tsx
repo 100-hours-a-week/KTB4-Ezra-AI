@@ -57,19 +57,19 @@ export function PostPage({ postId }: { postId: number }) {
         <Button asChild className="mb-8" variant="outline">
           <Link href="/">
             <ArrowLeft aria-hidden="true" size={16} />
-            Back
+            뒤로
           </Link>
         </Button>
 
         {postLoading ? (
           <p className="py-8 text-center text-sm text-stone-500">
-            Loading post.
+            게시글을 불러오는 중.
           </p>
         ) : null}
 
         {isMissing ? (
           <p className="py-8 text-center text-sm text-stone-500">
-            Post not found.
+            게시글을 찾을 수 없습니다.
           </p>
         ) : null}
 
@@ -78,7 +78,7 @@ export function PostPage({ postId }: { postId: number }) {
             className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
             role="alert"
           >
-            Could not load the post. Please try again.
+            게시글을 불러올 수 없습니다. 다시 시도해 주세요.
           </p>
         ) : null}
 
@@ -156,7 +156,7 @@ function PostContent({
               onClick={() => setEditing(true)}
             >
               <Pencil aria-hidden="true" size={14} />
-              Edit
+              수정
             </Button>
             <DeletePostButton postId={post.id} />
           </div>
@@ -168,12 +168,12 @@ function PostContent({
       </div>
 
       <section className="mt-10 border-t border-stone-200 pt-8">
-        <h2 className="text-2xl font-semibold">Comments</h2>
+        <h2 className="text-2xl font-semibold">댓글</h2>
         <div className="mt-5">
           <CommentForm postId={post.id} onCreated={onCommentCreated} />
         </div>
         {comments.length === 0 ? (
-          <p className="mt-6 py-4 text-sm text-stone-500">No comments yet.</p>
+          <p className="mt-6 py-4 text-sm text-stone-500">아직 댓글이 없습니다.</p>
         ) : (
           <div className="mt-6 divide-y divide-stone-200 border-y border-stone-200">
             {comments.map((comment) => (
@@ -219,7 +219,7 @@ function EditPostForm({
       });
       onSaved(updated);
     } catch {
-      setSubmitError("Could not update the post. Please try again.");
+      setSubmitError("게시글을 수정할 수 없습니다. 다시 시도해 주세요.");
     }
   };
 
@@ -227,22 +227,22 @@ function EditPostForm({
     <form className="space-y-5" onSubmit={handleSubmit(submitUpdate)}>
       <FieldGroup>
         <Field data-invalid={Boolean(errors.title)}>
-          <FieldLabel htmlFor="edit-title">Title</FieldLabel>
+          <FieldLabel htmlFor="edit-title">제목</FieldLabel>
           <Input
             aria-describedby={errors.title ? "edit-title-error" : undefined}
             aria-invalid={Boolean(errors.title)}
             id="edit-title"
-            placeholder="Post title"
+            placeholder="글 제목"
             {...register("title", {
-              required: "Enter a title.",
-              minLength: { value: 3, message: "Use at least 3 characters." },
+              required: "제목을 입력하세요.",
+              minLength: { value: 3, message: "3자 이상 입력하세요." },
             })}
           />
           <FieldError errors={[errors.title]} id="edit-title-error" />
         </Field>
 
         <Field data-invalid={Boolean(errors.summary)}>
-          <FieldLabel htmlFor="edit-summary">Summary</FieldLabel>
+          <FieldLabel htmlFor="edit-summary">요약</FieldLabel>
           <Textarea
             aria-describedby={
               errors.summary ? "edit-summary-error" : undefined
@@ -250,16 +250,16 @@ function EditPostForm({
             aria-invalid={Boolean(errors.summary)}
             className="min-h-24"
             id="edit-summary"
-            placeholder="Short post summary"
+            placeholder="간단한 요약"
             {...register("summary", {
-              minLength: { value: 12, message: "Use at least 12 characters." },
+              minLength: { value: 12, message: "12자 이상 입력하세요." },
             })}
           />
           <FieldError errors={[errors.summary]} id="edit-summary-error" />
         </Field>
 
         <Field data-invalid={Boolean(errors.content)}>
-          <FieldLabel htmlFor="edit-content">Content</FieldLabel>
+          <FieldLabel htmlFor="edit-content">내용</FieldLabel>
           <Textarea
             aria-describedby={
               errors.content ? "edit-content-error" : undefined
@@ -267,10 +267,10 @@ function EditPostForm({
             aria-invalid={Boolean(errors.content)}
             className="min-h-56"
             id="edit-content"
-            placeholder="Write the post"
+            placeholder="내용을 작성하세요"
             {...register("content", {
-              required: "Enter post content.",
-              minLength: { value: 24, message: "Use at least 24 characters." },
+              required: "내용을 입력하세요.",
+              minLength: { value: 24, message: "24자 이상 입력하세요." },
             })}
           />
           <FieldError errors={[errors.content]} id="edit-content-error" />
@@ -288,7 +288,7 @@ function EditPostForm({
 
       <div className="flex gap-3">
         <Button disabled={isSubmitting} type="submit">
-          Save changes
+          변경사항 저장
         </Button>
         <Button
           disabled={isSubmitting}
@@ -296,7 +296,7 @@ function EditPostForm({
           variant="outline"
           onClick={onCancel}
         >
-          Cancel
+          취소
         </Button>
       </div>
     </form>
@@ -316,7 +316,7 @@ function DeletePostButton({ postId }: { postId: number }) {
       await deletePostRequest(postId);
       router.push("/");
     } catch {
-      setError("Could not delete the post.");
+      setError("게시글을 삭제할 수 없습니다.");
       setDeleting(false);
       setConfirming(false);
     }
@@ -334,7 +334,7 @@ function DeletePostButton({ postId }: { postId: number }) {
           variant="outline"
           onClick={() => setConfirming(false)}
         >
-          Cancel
+          취소
         </Button>
         <Button
           className="bg-red-600 text-white hover:bg-red-700"
@@ -342,7 +342,7 @@ function DeletePostButton({ postId }: { postId: number }) {
           size="sm"
           onClick={handleDelete}
         >
-          {deleting ? "Deleting..." : "Confirm delete"}
+          {deleting ? "삭제 중..." : "삭제 확인"}
         </Button>
       </div>
     );
@@ -356,7 +356,7 @@ function DeletePostButton({ postId }: { postId: number }) {
       onClick={() => setConfirming(true)}
     >
       <Trash2 aria-hidden="true" size={14} />
-      Delete
+      삭제
     </Button>
   );
 }

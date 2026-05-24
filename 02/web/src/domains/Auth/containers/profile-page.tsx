@@ -37,7 +37,7 @@ export function ProfilePage() {
   if (currentUser.status === "loading") {
     return (
       <main className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-lg items-center justify-center px-5">
-        <p className="text-sm text-stone-500">Loading...</p>
+        <p className="text-sm text-stone-500">불러오는 중...</p>
       </main>
     );
   }
@@ -88,9 +88,9 @@ function ProfileForm({ user }: { user: { nickname: string; email: string } }) {
       setSubmitSuccess(true);
     } catch (error) {
       if (error instanceof ApiError && error.status === 409) {
-        setSubmitError("That email is already in use.");
+        setSubmitError("이미 사용 중인 이메일입니다.");
       } else {
-        setSubmitError("Something went wrong. Please try again.");
+        setSubmitError("문제가 발생했습니다. 다시 시도해 주세요.");
       }
     }
   };
@@ -98,15 +98,15 @@ function ProfileForm({ user }: { user: { nickname: string; email: string } }) {
   return (
     <Card className="py-8 px-4">
       <CardHeader>
-        <CardTitle>Edit profile</CardTitle>
-        <CardDescription>Update your nickname or email.</CardDescription>
+        <CardTitle>프로필 수정</CardTitle>
+        <CardDescription>닉네임이나 이메일을 변경할 수 있습니다.</CardDescription>
       </CardHeader>
       <CardContent>
         <form className="space-y-5" onSubmit={handleSubmit(onSubmit)}>
           <FieldGroup
             error={errors.nickname?.message}
             id="nickname"
-            label="Nickname"
+            label="닉네임"
           >
             <Input
               aria-describedby={errors.nickname ? "nickname-error" : undefined}
@@ -114,20 +114,20 @@ function ProfileForm({ user }: { user: { nickname: string; email: string } }) {
               id="nickname"
               type="text"
               {...register("nickname", {
-                required: "Enter your nickname.",
+                required: "닉네임을 입력하세요.",
                 minLength: {
                   value: nicknameMinLength,
-                  message: `Use at least ${nicknameMinLength} characters.`,
+                  message: `${nicknameMinLength}자 이상 입력하세요.`,
                 },
                 maxLength: {
                   value: nicknameMaxLength,
-                  message: `Use at most ${nicknameMaxLength} characters.`,
+                  message: `${nicknameMaxLength}자 이하로 입력하세요.`,
                 },
               })}
             />
           </FieldGroup>
 
-          <FieldGroup error={errors.email?.message} id="email" label="Email">
+          <FieldGroup error={errors.email?.message} id="email" label="이메일">
             <Input
               aria-describedby={errors.email ? "email-error" : undefined}
               aria-invalid={Boolean(errors.email)}
@@ -135,10 +135,10 @@ function ProfileForm({ user }: { user: { nickname: string; email: string } }) {
               id="email"
               type="email"
               {...register("email", {
-                required: "Enter your email.",
+                required: "이메일을 입력하세요.",
                 pattern: {
                   value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                  message: "Enter a valid email address.",
+                  message: "올바른 이메일 주소를 입력하세요.",
                 },
               })}
             />
@@ -158,12 +158,12 @@ function ProfileForm({ user }: { user: { nickname: string; email: string } }) {
               className="rounded-xl border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700"
               role="status"
             >
-              Profile updated.
+              프로필이 수정되었습니다.
             </p>
           ) : null}
 
           <Button className="w-full" disabled={isSubmitting || !isDirty} type="submit">
-            {isSubmitting ? "Saving..." : "Save changes"}
+            {isSubmitting ? "저장 중..." : "변경사항 저장"}
           </Button>
         </form>
       </CardContent>
@@ -185,7 +185,7 @@ function DeleteAccount() {
       router.push("/");
       router.refresh();
     } catch {
-      setError("Failed to delete account. Please try again.");
+      setError("계정을 삭제할 수 없습니다. 다시 시도해 주세요.");
       setIsDeleting(false);
     }
   };
@@ -193,10 +193,10 @@ function DeleteAccount() {
   return (
     <Card className="border-red-200 py-8 px-4">
       <CardHeader>
-        <CardTitle>Delete account</CardTitle>
+        <CardTitle>계정 삭제</CardTitle>
         <CardDescription>
-          Permanently delete your account and all associated data. This action
-          cannot be undone.
+          계정과 모든 관련 데이터를 영구적으로 삭제합니다. 이 작업은 되돌릴 수
+          없습니다.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -212,7 +212,7 @@ function DeleteAccount() {
         {isConfirming ? (
           <div className="space-y-3">
             <p className="text-sm text-stone-700">
-              Are you sure? This will permanently delete your account.
+              정말 삭제하시겠습니까? 계정이 영구적으로 삭제됩니다.
             </p>
             <div className="flex gap-2">
               <Button
@@ -220,20 +220,20 @@ function DeleteAccount() {
                 onClick={handleDelete}
                 variant="destructive"
               >
-                {isDeleting ? "Deleting..." : "Yes, delete my account"}
+                {isDeleting ? "삭제 중..." : "네, 계정을 삭제합니다"}
               </Button>
               <Button
                 disabled={isDeleting}
                 onClick={() => setIsConfirming(false)}
                 variant="outline"
               >
-                Cancel
+                취소
               </Button>
             </div>
           </div>
         ) : (
           <Button onClick={() => setIsConfirming(true)} variant="destructive">
-            Delete account
+            계정 삭제
           </Button>
         )}
       </CardContent>

@@ -14,7 +14,7 @@ export function CommentCard({ comment }: { comment: Comment }) {
             postId: comment.post_id,
             commentId: comment.id,
           }}
-          targetLabel="this comment"
+          targetLabel="이 댓글"
         />
         <time
           className="inline-flex items-center gap-1.5"

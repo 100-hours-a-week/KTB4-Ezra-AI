@@ -17,9 +17,9 @@ type CommentFormProps = {
 
 function resolveErrorMessage(error: unknown): string {
   if (error instanceof ApiError && error.status === 401) {
-    return "Log in to leave a comment.";
+    return "댓글을 작성하려면 로그인하세요.";
   }
-  return "Could not post the comment. Please try again.";
+  return "댓글을 등록할 수 없습니다. 다시 시도해 주세요.";
 }
 
 export function CommentForm({ postId, onCreated }: CommentFormProps) {
@@ -56,13 +56,13 @@ export function CommentForm({ postId, onCreated }: CommentFormProps) {
         disabled={!isAuthenticated}
         id="comment-content"
         placeholder={
-          isAuthenticated ? "Write a comment" : "Log in to write a comment"
+          isAuthenticated ? "댓글을 작성하세요" : "댓글을 작성하려면 로그인하세요"
         }
         {...register("content", {
-          required: "Enter a comment.",
+          required: "댓글을 입력하세요.",
           minLength: {
             value: 3,
-            message: "Use at least 3 characters.",
+            message: "3자 이상 입력하세요.",
           },
         })}
       />
@@ -85,7 +85,7 @@ export function CommentForm({ postId, onCreated }: CommentFormProps) {
       <div className="mt-4 flex justify-end">
         <Button disabled={isSubmitting || !isAuthenticated} type="submit">
           <Send aria-hidden="true" size={16} />
-          Comment
+          댓글 등록
         </Button>
       </div>
     </form>

@@ -37,7 +37,7 @@ export function AuthControls({
           <DropdownMenuItem asChild>
             <Link href="/profile">
               <SquareArrowOutUpRight size={14} />
-              View profile
+              프로필
             </Link>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
@@ -47,7 +47,7 @@ export function AuthControls({
             onClick={onLogout}
           >
             <LogOut size={14} />
-            Log out
+            로그아웃
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -56,7 +56,7 @@ export function AuthControls({
 
   return (
     <Button asChild variant="outline">
-      <Link href="/login">Log in</Link>
+      <Link href="/login">로그인</Link>
     </Button>
   );
 }

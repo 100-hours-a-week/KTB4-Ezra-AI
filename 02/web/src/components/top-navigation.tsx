@@ -39,13 +39,13 @@ export function TopNavigation() {
     <header className="bg-white shadow-sm">
       <div className="mx-auto flex h-16 w-full items-center justify-between px-5 sm:px-8">
         <Link className="text-base font-semibold text-stone-950" href="/">
-          Edu Community
+          에듀 커뮤니티
         </Link>
-        <nav aria-label="Main navigation" className="flex items-center gap-2">
+        <nav aria-label="메인 내비게이션" className="flex items-center gap-2">
           <Button asChild>
             <Link href="/posts/new">
               <PencilLine aria-hidden="true" size={16} />
-              New post
+              글쓰기
             </Link>
           </Button>
           <AuthControls

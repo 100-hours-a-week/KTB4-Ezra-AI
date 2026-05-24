@@ -24,30 +24,30 @@ const nicknameMaxLength = 8;
 
 const authContent = {
   login: {
-    title: "Log in",
-    description: "Use your account email and password.",
-    submitLabel: "Log in",
-    alternateText: "Need an account?",
+    title: "로그인",
+    description: "이메일과 비밀번호를 입력하세요.",
+    submitLabel: "로그인",
+    alternateText: "계정이 없으신가요?",
     alternateHref: "/signup",
-    alternateLabel: "Sign up",
+    alternateLabel: "회원가입",
   },
   signup: {
-    title: "Create account",
-    description: "Start with your nickname, email, and password.",
-    submitLabel: "Create account",
-    alternateText: "Already have an account?",
+    title: "회원가입",
+    description: "닉네임, 이메일, 비밀번호를 입력하세요.",
+    submitLabel: "회원가입",
+    alternateText: "이미 계정이 있으신가요?",
     alternateHref: "/login",
-    alternateLabel: "Log in",
+    alternateLabel: "로그인",
   },
 } as const;
 
 function resolveErrorMessage(error: unknown, mode: AuthMode): string {
   if (error instanceof ApiError) {
     if (mode === "login" && error.status === 401) {
-      return "Email or password is incorrect.";
+      return "이메일 또는 비밀번호가 올바르지 않습니다.";
     }
     if (mode === "signup" && error.status === 409) {
-      return "An account with that email already exists.";
+      return "이미 사용 중인 이메일입니다.";
     }
     if (
       error.detail &&
@@ -58,7 +58,7 @@ function resolveErrorMessage(error: unknown, mode: AuthMode): string {
       return (error.detail as { detail: string }).detail;
     }
   }
-  return "Something went wrong. Please try again.";
+  return "문제가 발생했습니다. 다시 시도해 주세요.";
 }
 
 export function AuthForm({ mode }: { mode: AuthMode }) {
@@ -111,7 +111,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
             <FieldGroup
               error={errors.nickname?.message}
               id="nickname"
-              label="Nickname"
+              label="닉네임"
             >
               <Input
                 aria-describedby={errors.nickname ? "nickname-error" : undefined}
@@ -119,21 +119,21 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
                 id="nickname"
                 type="text"
                 {...register("nickname", {
-                  required: isSignup ? "Enter your nickname." : false,
+                  required: isSignup ? "닉네임을 입력하세요." : false,
                   minLength: {
                     value: nicknameMinLength,
-                    message: `Use at least ${nicknameMinLength} characters.`,
+                    message: `${nicknameMinLength}자 이상 입력하세요.`,
                   },
                   maxLength: {
                     value: nicknameMaxLength,
-                    message: `Use at most ${nicknameMaxLength} characters.`,
+                    message: `${nicknameMaxLength}자 이하로 입력하세요.`,
                   },
                 })}
               />
             </FieldGroup>
           ) : null}
 
-          <FieldGroup error={errors.email?.message} id="email" label="Email">
+          <FieldGroup error={errors.email?.message} id="email" label="이메일">
             <Input
               aria-describedby={errors.email ? "email-error" : undefined}
               aria-invalid={Boolean(errors.email)}
@@ -141,10 +141,10 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
               id="email"
               type="email"
               {...register("email", {
-                required: "Enter your email.",
+                required: "이메일을 입력하세요.",
                 pattern: {
                   value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                  message: "Enter a valid email address.",
+                  message: "올바른 이메일 주소를 입력하세요.",
                 },
               })}
             />
@@ -153,7 +153,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
           <FieldGroup
             error={errors.password?.message}
             id="password"
-            label="Password"
+            label="비밀번호"
           >
             <Input
               aria-describedby={errors.password ? "password-error" : undefined}
@@ -162,10 +162,10 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
               id="password"
               type="password"
               {...register("password", {
-                required: "Enter your password.",
+                required: "비밀번호를 입력하세요.",
                 minLength: {
                   value: passwordMinLength,
-                  message: `Use at least ${passwordMinLength} characters.`,
+                  message: `${passwordMinLength}자 이상 입력하세요.`,
                 },
               })}
             />
@@ -175,7 +175,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
             <FieldGroup
               error={errors.confirmPassword?.message}
               id="confirm-password"
-              label="Confirm password"
+              label="비밀번호 확인"
             >
               <Input
                 aria-describedby={
@@ -186,10 +186,10 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
                 id="confirm-password"
                 type="password"
                 {...register("confirmPassword", {
-                  required: "Confirm your password.",
+                  required: "비밀번호를 다시 입력하세요.",
                   validate: (value) =>
                     value === getValues("password") ||
-                    "Passwords do not match.",
+                    "비밀번호가 일치하지 않습니다.",
                 })}
               />
             </FieldGroup>

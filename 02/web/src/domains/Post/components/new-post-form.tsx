@@ -20,9 +20,9 @@ import { useForm } from "react-hook-form";
 
 function resolveErrorMessage(error: unknown): string {
   if (error instanceof ApiError && error.status === 401) {
-    return "Log in to publish a post.";
+    return "글을 작성하려면 로그인하세요.";
   }
-  return "Could not publish the post. Please try again.";
+  return "글을 게시할 수 없습니다. 다시 시도해 주세요.";
 }
 
 export function NewPostForm() {
@@ -62,17 +62,17 @@ export function NewPostForm() {
     <form className="space-y-5" onSubmit={handleSubmit(submitNewPost)}>
       <FieldGroup>
         <Field data-invalid={Boolean(errors.title)}>
-          <FieldLabel htmlFor="post-title">Title</FieldLabel>
+          <FieldLabel htmlFor="post-title">제목</FieldLabel>
           <Input
             aria-describedby={errors.title ? "post-title-error" : undefined}
             aria-invalid={Boolean(errors.title)}
             id="post-title"
-            placeholder="Post title"
+            placeholder="글 제목"
             {...register("title", {
-              required: "Enter a title.",
+              required: "제목을 입력하세요.",
               minLength: {
                 value: 3,
-                message: "Use at least 3 characters.",
+                message: "3자 이상 입력하세요.",
               },
             })}
           />
@@ -80,17 +80,17 @@ export function NewPostForm() {
         </Field>
 
         <Field data-invalid={Boolean(errors.summary)}>
-          <FieldLabel htmlFor="post-summary">Summary</FieldLabel>
+          <FieldLabel htmlFor="post-summary">요약</FieldLabel>
           <Textarea
             aria-describedby={errors.summary ? "post-summary-error" : undefined}
             aria-invalid={Boolean(errors.summary)}
             className="min-h-24"
             id="post-summary"
-            placeholder="Short post summary"
+            placeholder="간단한 요약"
             {...register("summary", {
               minLength: {
                 value: 12,
-                message: "Use at least 12 characters.",
+                message: "12자 이상 입력하세요.",
               },
             })}
           />
@@ -98,18 +98,18 @@ export function NewPostForm() {
         </Field>
 
         <Field data-invalid={Boolean(errors.content)}>
-          <FieldLabel htmlFor="post-content">Content</FieldLabel>
+          <FieldLabel htmlFor="post-content">내용</FieldLabel>
           <Textarea
             aria-describedby={errors.content ? "post-content-error" : undefined}
             aria-invalid={Boolean(errors.content)}
             className="min-h-56"
             id="post-content"
-            placeholder="Write the post"
+            placeholder="내용을 작성하세요"
             {...register("content", {
-              required: "Enter post content.",
+              required: "내용을 입력하세요.",
               minLength: {
                 value: 24,
-                message: "Use at least 24 characters.",
+                message: "24자 이상 입력하세요.",
               },
             })}
           />
@@ -128,13 +128,13 @@ export function NewPostForm() {
 
       {!isAuthenticated ? (
         <p className="rounded-xl border border-stone-200 bg-stone-100 px-3 py-2 text-sm text-stone-600">
-          Log in to publish a post.
+          글을 작성하려면 로그인하세요.
         </p>
       ) : null}
 
       <Button disabled={isSubmitting || !isAuthenticated} type="submit">
         <Send aria-hidden="true" size={16} />
-        Publish post
+        게시하기
       </Button>
     </form>
   );
