@@ -27,6 +27,9 @@
     "swr": "^2.4.1",
     "tailwind-merge": "3.6.0"
   },
+  "resolutions": {
+    "postcss": "^8.5.10"
+  },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.0",
     "@types/node": "25.9.0",
