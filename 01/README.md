@@ -32,9 +32,3 @@ access-episodes detect ./memory/logs/access.log \
   --out ./memory/events/wp-login-probe.events.jsonl \
   > ./memory/events/wp-login-probe.summary.json
 ```
-
----
-
-## Retro
-
-- [2026-05-17](./retro/20260517.md)
