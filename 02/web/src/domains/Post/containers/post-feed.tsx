@@ -40,7 +40,7 @@ export function PostFeed() {
               아직 게시글이 없습니다.
             </p>
           ) : (
-            <div className="divide-y divide-stone-200 border-y border-stone-200">
+            <div className="post-feed-list divide-y divide-stone-200 border-y border-stone-200">
               {visiblePosts.map((post) => (
                 <PostCard key={post.id} post={post} />
               ))}

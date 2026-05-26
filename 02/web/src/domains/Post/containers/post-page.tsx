@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   Field,
   FieldError,
@@ -202,6 +203,7 @@ function EditPostForm({
     handleSubmit,
     register,
   } = useForm<NewPostFormValues>({
+    mode: "onTouched",
     defaultValues: {
       title: post.title,
       summary: post.summary ?? "",
@@ -318,45 +320,38 @@ function DeletePostButton({ postId }: { postId: number }) {
     } catch {
       setError("게시글을 삭제할 수 없습니다.");
       setDeleting(false);
-      setConfirming(false);
     }
   };
 
-  if (confirming) {
-    return (
-      <div className="flex items-center gap-2">
-        {error ? (
-          <span className="text-sm text-red-600">{error}</span>
-        ) : null}
-        <Button
-          disabled={deleting}
-          size="sm"
-          variant="outline"
-          onClick={() => setConfirming(false)}
-        >
-          취소
-        </Button>
-        <Button
-          className="bg-red-600 text-white hover:bg-red-700"
-          disabled={deleting}
-          size="sm"
-          onClick={handleDelete}
-        >
-          {deleting ? "삭제 중..." : "삭제 확인"}
-        </Button>
-      </div>
-    );
-  }
+  const closeDialog = () => {
+    if (deleting) return;
+    setConfirming(false);
+    setError(null);
+  };
 
   return (
-    <Button
-      size="sm"
-      variant="outline"
-      className="text-red-600 hover:text-red-700"
-      onClick={() => setConfirming(true)}
-    >
-      <Trash2 aria-hidden="true" size={14} />
-      삭제
-    </Button>
+    <>
+      <Button
+        size="sm"
+        variant="outline"
+        className="text-red-600 hover:text-red-700"
+        onClick={() => setConfirming(true)}
+      >
+        <Trash2 aria-hidden="true" size={14} />
+        삭제
+      </Button>
+      <ConfirmDialog
+        cancelLabel="취소"
+        confirmDestructive
+        confirmLabel={deleting ? "삭제 중..." : "삭제 확인"}
+        description="이 게시글을 삭제하시겠습니까? 삭제된 게시글은 복구할 수 없습니다."
+        error={error}
+        isPending={deleting}
+        onClose={closeDialog}
+        onConfirm={handleDelete}
+        open={confirming}
+        title="게시글 삭제"
+      />
+    </>
   );
 }

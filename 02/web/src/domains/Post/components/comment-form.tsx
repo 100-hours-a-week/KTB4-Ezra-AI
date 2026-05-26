@@ -32,6 +32,7 @@ export function CommentForm({ postId, onCreated }: CommentFormProps) {
     register,
     reset,
   } = useForm<CommentFormValues>({
+    mode: "onTouched",
     defaultValues: { content: "" },
   });
 

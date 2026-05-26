@@ -44,6 +44,7 @@ export function NewPostForm() {
     setValue,
     watch,
   } = useForm<NewPostFormValues>({
+    mode: "onTouched",
     defaultValues: {
       title: "",
       summary: "",

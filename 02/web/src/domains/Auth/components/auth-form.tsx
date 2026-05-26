@@ -73,6 +73,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     handleSubmit,
     register,
   } = useForm<AuthFormValues>({
+    mode: "onTouched",
     defaultValues: {
       nickname: "",
       email: "",
@@ -116,6 +117,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
               <Input
                 aria-describedby={errors.nickname ? "nickname-error" : undefined}
                 aria-invalid={Boolean(errors.nickname)}
+                autoComplete="username"
                 id="nickname"
                 type="text"
                 {...register("nickname", {

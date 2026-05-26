@@ -8,6 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -65,6 +66,7 @@ function ProfileForm({ user }: { user: { nickname: string; email: string } }) {
     register,
     reset,
   } = useForm<ProfileFormValues>({
+    mode: "onTouched",
     defaultValues: {
       nickname: user.nickname,
       email: user.email,
@@ -111,6 +113,7 @@ function ProfileForm({ user }: { user: { nickname: string; email: string } }) {
             <Input
               aria-describedby={errors.nickname ? "nickname-error" : undefined}
               aria-invalid={Boolean(errors.nickname)}
+              autoComplete="username"
               id="nickname"
               type="text"
               {...register("nickname", {
@@ -190,6 +193,12 @@ function DeleteAccount() {
     }
   };
 
+  const closeDialog = () => {
+    if (isDeleting) return;
+    setIsConfirming(false);
+    setError(null);
+  };
+
   return (
     <Card className="border-red-200 py-8 px-4">
       <CardHeader>
@@ -199,44 +208,23 @@ function DeleteAccount() {
           없습니다.
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
-        {error ? (
-          <p
-            className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
-            role="alert"
-          >
-            {error}
-          </p>
-        ) : null}
-
-        {isConfirming ? (
-          <div className="space-y-3">
-            <p className="text-sm text-stone-700">
-              정말 삭제하시겠습니까? 계정이 영구적으로 삭제됩니다.
-            </p>
-            <div className="flex gap-2">
-              <Button
-                disabled={isDeleting}
-                onClick={handleDelete}
-                variant="destructive"
-              >
-                {isDeleting ? "삭제 중..." : "네, 계정을 삭제합니다"}
-              </Button>
-              <Button
-                disabled={isDeleting}
-                onClick={() => setIsConfirming(false)}
-                variant="outline"
-              >
-                취소
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <Button onClick={() => setIsConfirming(true)} variant="destructive">
-            계정 삭제
-          </Button>
-        )}
+      <CardContent>
+        <Button onClick={() => setIsConfirming(true)} variant="destructive">
+          계정 삭제
+        </Button>
       </CardContent>
+      <ConfirmDialog
+        cancelLabel="취소"
+        confirmDestructive
+        confirmLabel={isDeleting ? "삭제 중..." : "네, 계정을 삭제합니다"}
+        description="정말 삭제하시겠습니까? 계정과 모든 관련 데이터가 영구적으로 삭제되며, 이 작업은 되돌릴 수 없습니다."
+        error={error}
+        isPending={isDeleting}
+        onClose={closeDialog}
+        onConfirm={handleDelete}
+        open={isConfirming}
+        title="계정 삭제 확인"
+      />
     </Card>
   );
 }
