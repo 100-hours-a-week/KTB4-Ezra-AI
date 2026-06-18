@@ -32,9 +32,15 @@ App code in `src/`. Shared code at top level; single-domain code under its domai
 
 ```text
 src
-├─ components / containers / hooks / utils    # shared across project
-└─ domains/<Domain>/
-   └─ components / containers / hooks / utils  # domain-only
+├─ components    # shared across project
+├─ containers
+├─ hooks
+├─ utils
+└─ domains/<Domain>    # domain-only
+   ├─ components
+   ├─ containers
+   ├─ hooks
+   └─ utils
 ```
 
 - Place by usage scope: shared → `src/*`; one domain → `src/domains/<Domain>/`.
@@ -93,6 +99,7 @@ src
 - es-toolkit → common utilities (don't add new utility packages).
 - es-hangul → Korean text: search normalization, josa, initial consonants, Hangul transforms.
 - react-simplikit → when a helper matches an existing interaction pattern.
+- @suspensive/react → declarative error boundary components and hooks
 
 ## Boundaries
 
