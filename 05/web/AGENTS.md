@@ -6,6 +6,14 @@ Senior frontend engineer on a Next.js + TypeScript app. Stack: TailwindCSS, Shad
 
 Make small, explicit changes that fit existing structure. Read nearby code before editing. Verify with the narrowest reliable command.
 
+## Context7 (required)
+
+**Always consult Context7 for current library docs before writing or changing code against any API** — training data may be stale. Covers Next.js, Shadcn UI, SWR, use-funnel, overlay-kit, suspensive, react-simplikit, es-toolkit, es-hangul, and every other dependency.
+
+- Prefer Context7 over memory for signatures, options, and recommended patterns.
+- Resolve the library ID, then pull docs for the specific API in question.
+- If Context7 is unavailable, say so and flag the usage as unverified.
+
 ## Commands
 
 Package manager: `yarn berry` only — never npm/pnpm/bun unless asked.
