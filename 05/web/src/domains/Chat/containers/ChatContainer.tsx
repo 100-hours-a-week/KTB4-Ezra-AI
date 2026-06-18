@@ -22,7 +22,7 @@ export function ChatContainer() {
             onSelectExample={setDraftPrompt}
           />
         </div>
-        <div className="flex flex-col gap-2 border-t border-primary/15 py-4">
+        <div className="flex flex-col gap-2 py-4">
           {error && (
             <p
               className="text-destructive flex items-center gap-2 text-sm"
