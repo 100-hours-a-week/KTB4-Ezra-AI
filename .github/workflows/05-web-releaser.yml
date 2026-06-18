@@ -1,0 +1,34 @@
+name: 05 Web Releaser
+
+on:
+  push:
+    branches: ["main"]
+    tags: ["v*.*.*"]
+    paths:
+      - "05/web/**"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "05/web/**"
+  workflow_dispatch:
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    steps:
+      - uses: seheon99/build-and-deploy@v1
+        with:
+          service-name: ktb-chat-web
+          registry: ghcr.io/100-hours-a-week/ktb4-ezra-ai-chat-web
+          context: 05/web
+          build-args: |
+            NEXT_PUBLIC_API_BASE_URL=https://api.chat.seheon.kr
+          dry-run: ${{ github.event_name == 'pull_request' }}
+          ssh-host: ${{ secrets.SSH_HOST }}
+          ssh-user: ${{ secrets.SSH_USER }}
+          ssh-key: ${{ secrets.SSH_KEY }}
+          ssh-port: ${{ secrets.SSH_PORT || 22 }}
