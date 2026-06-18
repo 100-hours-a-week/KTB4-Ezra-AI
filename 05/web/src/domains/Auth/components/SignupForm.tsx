@@ -56,11 +56,11 @@ export function SignupForm() {
   });
 
   return (
-    <Card className="w-full max-w-sm">
+    <Card className="w-full max-w-sm rounded-md border-primary/20 bg-card/95 shadow-lg">
       <CardHeader>
-        <CardTitle>회원가입하기</CardTitle>
+        <CardTitle>사건부 만들기</CardTitle>
         <CardDescription>
-          고민을 털어놓아보세요. 어떤 고민이든 공감해줄거에요.
+          사소한 분쟁도 근엄하게 다룰 별칭을 정해주세요.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -147,15 +147,15 @@ export function SignupForm() {
           disabled={isSubmitting}
         >
           {isSubmitting && <Loader2 className="size-4 animate-spin" />}
-          계정 만들기
+          등록하기
         </Button>
         <p className="text-muted-foreground text-sm">
-          이미 가입하셨나요?{" "}
+          이미 사건부가 있나요?{" "}
           <Link
             href="/login"
             className="text-foreground underline underline-offset-4"
           >
-            로그인하기
+            입정하기
           </Link>
         </p>
       </CardFooter>

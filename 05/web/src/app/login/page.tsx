@@ -8,7 +8,7 @@ export default function LoginPage() {
   const status = useRedirectIfAuthenticated();
 
   return (
-    <main className="flex min-h-dvh items-center justify-center p-4">
+    <main className="bg-background flex min-h-dvh items-center justify-center p-4">
       {status === "unauthenticated" ? (
         <LoginForm />
       ) : (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type KeyboardEvent } from "react";
+import { type KeyboardEvent } from "react";
 import { ArrowUp } from "lucide-react";
 import {
   InputGroup,
@@ -11,18 +11,24 @@ import {
 import { PROMPT_MAX_LENGTH } from "../types";
 
 type ChatComposerProps = {
+  value: string;
+  onValueChange: (value: string) => void;
   onSend: (prompt: string) => void;
   disabled: boolean;
 };
 
-export function ChatComposer({ onSend, disabled }: ChatComposerProps) {
-  const [value, setValue] = useState("");
+export function ChatComposer({
+  value,
+  onValueChange,
+  onSend,
+  disabled,
+}: ChatComposerProps) {
   const canSend = value.trim().length > 0 && !disabled;
 
   function submit() {
     if (!canSend) return;
     onSend(value);
-    setValue("");
+    onValueChange("");
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
@@ -39,14 +45,15 @@ export function ChatComposer({ onSend, disabled }: ChatComposerProps) {
         submit();
       }}
     >
-      <InputGroup className="bg-white">
+      <InputGroup className="border-primary/25 bg-card shadow-sm">
         <InputGroupTextarea
           value={value}
-          onChange={(event) => setValue(event.target.value)}
+          onChange={(event) => onValueChange(event.target.value)}
           onKeyDown={handleKeyDown}
           maxLength={PROMPT_MAX_LENGTH}
           rows={1}
-          className="max-h-40 min-h-16 rounded-sm"
+          aria-label="억울함 입력"
+          className="max-h-40 min-h-16 rounded-md"
         />
         <InputGroupAddon align="block-end">
           <InputGroupButton
@@ -55,7 +62,7 @@ export function ChatComposer({ onSend, disabled }: ChatComposerProps) {
             size="icon-sm"
             className="ml-auto rounded-full"
             disabled={!canSend}
-            aria-label="Send message"
+            aria-label="억울함 제출"
           >
             <ArrowUp className="size-4" />
           </InputGroupButton>

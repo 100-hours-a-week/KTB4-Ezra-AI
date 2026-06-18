@@ -9,8 +9,11 @@ export function ChatScreen() {
 
   if (status !== "authenticated") {
     return (
-      <div className="flex h-dvh items-center justify-center">
-        <Loader2 className="text-muted-foreground size-6 animate-spin" />
+      <div className="bg-background flex h-dvh items-center justify-center">
+        <div className="text-muted-foreground flex items-center gap-2 text-sm">
+          <Loader2 className="size-5 animate-spin" />
+          법정 문을 여는 중...
+        </div>
       </div>
     );
   }

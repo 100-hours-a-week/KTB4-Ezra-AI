@@ -48,10 +48,12 @@ export function LoginForm() {
   });
 
   return (
-    <Card className="w-full max-w-sm">
+    <Card className="w-full max-w-sm rounded-md border-primary/20 bg-card/95 shadow-lg">
       <CardHeader>
-        <CardTitle>로그인하기</CardTitle>
-        <CardDescription>안녕하세요!</CardDescription>
+        <CardTitle>법정 입장</CardTitle>
+        <CardDescription>
+          오늘의 억울함을 놀부법전 사건부에 올려보세요.
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <form
@@ -81,7 +83,7 @@ export function LoginForm() {
               autoComplete="current-password"
               aria-invalid={Boolean(errors.password)}
               {...register("password", {
-                required: "Password is required",
+                required: "비밀번호를 입력해주세요",
                 minLength: {
                   value: PASSWORD_MIN_LENGTH,
                   message: `${PASSWORD_MIN_LENGTH}글자 이상 입력해주세요`,
@@ -109,15 +111,15 @@ export function LoginForm() {
           disabled={isSubmitting}
         >
           {isSubmitting && <Loader2 className="size-4 animate-spin" />}
-          로그인
+          입정하기
         </Button>
         <p className="text-muted-foreground text-sm">
-          고민이 있으신가요?{" "}
+          처음 오셨나요?{" "}
           <Link
             href="/signup"
             className="text-foreground underline underline-offset-4"
           >
-            회원가입하기
+            사건부 만들기
           </Link>
         </p>
       </CardFooter>
