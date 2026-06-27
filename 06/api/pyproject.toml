@@ -1,0 +1,13 @@
+[project]
+name = "ezra-chatbot-api"
+version = "0.1.0"
+description = "FastAPI chatbot API that delegates generation to the AI service"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi[standard]>=0.138.0",
+    "httpx>=0.28.1",
+]
+
+[tool.uv]
+package = false
