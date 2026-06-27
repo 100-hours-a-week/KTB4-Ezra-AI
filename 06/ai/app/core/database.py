@@ -12,8 +12,8 @@ from tqdm import tqdm
 
 DATABASE_PATH = os.environ.get("DATABASE_PATH", "data/chroma")
 DOCUMENT_PATH = os.environ.get("DOCUMENT_PATH", "data/raw")
-OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://100.77.120.106:11434")
-OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "qwen3-embedding:4b")
+OLLAMA_HOST = os.environ.get("OLLAMA_HOST", "")
+OLLAMA_EMBEDDING = os.environ.get("OLLAMA_EMBEDDING", "")
 
 chroma_client = chromadb.PersistentClient(path=DATABASE_PATH)
 collection = chroma_client.get_or_create_collection(
@@ -21,8 +21,8 @@ collection = chroma_client.get_or_create_collection(
     embedding_function=cast(
         EmbeddingFunction[Embeddable],
         OllamaEmbeddingFunction(
-            url=OLLAMA_URL,
-            model_name=OLLAMA_MODEL,
+            url=OLLAMA_HOST,
+            model_name=OLLAMA_EMBEDDING,
         ),
     ),
 )
