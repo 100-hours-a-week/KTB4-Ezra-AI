@@ -2,12 +2,12 @@ from fastapi import APIRouter, Depends
 from chromadb import Collection
 
 from app.core.database import get_database_collection
-from app.domains.retrieval import service
+from app.domains.search import service
 
-router = APIRouter(prefix="/retrieval")
+router = APIRouter(prefix="/search")
 
 
-@router.get("/search")
+@router.get("")
 def query_summaries(
     text: str,
     top_k: int = 5,
