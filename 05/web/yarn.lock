@@ -4954,7 +4954,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"postcss@npm:8.5.15, postcss@npm:^8.5.15":
+"postcss@npm:8.5.15":
   version: 8.5.15
   resolution: "postcss@npm:8.5.15"
   dependencies:
@@ -5998,7 +5998,6 @@ __metadata:
     eslint-config-next: "npm:^16.2.9"
     lucide-react: "npm:^1.20.0"
     next: "npm:^16.2.9"
-    postcss: "npm:^8.5.15"
     radix-ui: "npm:^1.6.0"
     react: "npm:^19.2.7"
     react-dom: "npm:^19.2.7"
