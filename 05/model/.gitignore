@@ -1,3 +1,6 @@
+reports/
+scripts/
+
 # Python bytecode and caches
 __pycache__/
 *.py[cod]
