@@ -1,15 +1,15 @@
 name: 02 API Releaser
 
 on:
-  push:
-    branches: ["main"]
-    tags: ["v*.*.*"]
-    paths:
-      - "02/api/**"
-  pull_request:
-    branches: ["main"]
-    paths:
-      - "02/api/**"
+  # push:
+  #   branches: ["main"]
+  #   tags: ["v*.*.*"]
+  #   paths:
+  #     - "02/api/**"
+  # pull_request:
+  #   branches: ["main"]
+  #   paths:
+  #     - "02/api/**"
   workflow_dispatch:
 
 jobs:
