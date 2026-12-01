@@ -13,12 +13,14 @@ on:
   workflow_dispatch:
 
 jobs:
-  release:
+  build:
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
       id-token: write
+    outputs:
+      image: ${{ steps.build.outputs.image }}
     steps:
       - uses: seheon99/build-and-deploy/build@48cef27c21a241da70f3e8a9dfa8f5be9cbacfcc
         id: build
@@ -28,9 +30,15 @@ jobs:
           build-args: |
             NEXT_PUBLIC_API_BASE_URL=https://api.chat.seheon.kr
           dry-run: ${{ github.event_name == 'pull_request' }}
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
       - uses: seheon99/build-and-deploy/deploy@48cef27c21a241da70f3e8a9dfa8f5be9cbacfcc
         with:
-          image: ${{ steps.build.outputs.image }}
+          image: ${{ needs.build.outputs.image }}
           service-name: nolbu-web
           working-directory: /srv/apps/nolbu-web
           dry-run: ${{ github.event_name == 'pull_request' }}
