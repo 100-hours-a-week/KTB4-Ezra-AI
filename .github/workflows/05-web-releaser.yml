@@ -20,13 +20,19 @@ jobs:
       packages: write
       id-token: write
     steps:
-      - uses: seheon99/build-and-deploy@v1
+      - uses: seheon99/build-and-deploy/build@48cef27c21a241da70f3e8a9dfa8f5be9cbacfcc
+        id: build
         with:
-          service-name: ktb-chat-web
           registry: ghcr.io/100-hours-a-week/ktb4-ezra-ai-chat-web
           context: 05/web
           build-args: |
             NEXT_PUBLIC_API_BASE_URL=https://api.chat.seheon.kr
+          dry-run: ${{ github.event_name == 'pull_request' }}
+      - uses: seheon99/build-and-deploy/deploy@48cef27c21a241da70f3e8a9dfa8f5be9cbacfcc
+        with:
+          image: ${{ steps.build.outputs.image }}
+          service-name: nolbu-web
+          working-directory: /srv/apps/nolbu-web
           dry-run: ${{ github.event_name == 'pull_request' }}
           ssh-host: ${{ secrets.SSH_HOST }}
           ssh-user: ${{ secrets.SSH_USER }}
