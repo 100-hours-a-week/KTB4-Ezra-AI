@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { AuthProvider } from "@/domains/Auth/containers/AuthProvider";
 
 export const metadata: Metadata = {
   title: "놀부법전 | Nolbu Law Code",
@@ -13,7 +12,7 @@ export default function RootLayout({
   return (
     <html lang="ko" suppressHydrationWarning>
       <body className="min-h-dvh bg-background antialiased">
-        <AuthProvider>{children}</AuthProvider>
+        {children}
       </body>
     </html>
   );

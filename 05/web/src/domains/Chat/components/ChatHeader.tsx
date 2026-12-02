@@ -1,23 +1,6 @@
-"use client";
-
-import { useState } from "react";
-import { Loader2, LogOut, Scale, Stamp } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { useAuth } from "@/domains/Auth/hooks/useAuth";
+import { Scale, Stamp } from "lucide-react";
 
 export function ChatHeader() {
-  const { user, logout } = useAuth();
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
-
-  async function handleLogout() {
-    setIsLoggingOut(true);
-    try {
-      await logout();
-    } finally {
-      setIsLoggingOut(false);
-    }
-  }
-
   return (
     <header className="border-b border-primary/15 bg-card/95 px-4 py-3 shadow-sm">
       <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-3 sm:px-2">
@@ -33,29 +16,9 @@ export function ChatHeader() {
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
-          <div className="hidden items-center gap-1.5 rounded-md border border-primary/20 bg-accent/50 px-2.5 py-1 text-xs font-medium text-accent-foreground sm:flex">
-            <Stamp className="size-3.5" />
-            사건 접수중
-          </div>
-          {user && (
-            <span className="text-muted-foreground hidden max-w-24 truncate text-xs md:block">
-              {user.nickname}
-            </span>
-          )}
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            onClick={handleLogout}
-            disabled={isLoggingOut}
-            aria-label="로그아웃"
-          >
-            {isLoggingOut ? (
-              <Loader2 className="size-4 animate-spin" />
-            ) : (
-              <LogOut className="size-4" />
-            )}
-          </Button>
+        <div className="hidden shrink-0 items-center gap-1.5 rounded-md border border-primary/20 bg-accent/50 px-2.5 py-1 text-xs font-medium text-accent-foreground sm:flex">
+          <Stamp className="size-3.5" />
+          사건 접수중
         </div>
       </div>
     </header>

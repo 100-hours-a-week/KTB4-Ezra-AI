@@ -5,11 +5,8 @@ A simple AI chat client for the MiniGPT backend (`../api`). Built with Next.js
 
 ## Features
 
-- Email/password **sign up** and **login** against the `../api` auth endpoints.
-- A protected **chat** screen that sends prompts to `POST /generate` and shows
+- An anonymous **chat** screen that sends prompts to `POST /generate` and shows
   the model's answer (with the reported model name).
-- Bearer-token session kept in `localStorage` and hydrated on load via
-  `GET /users/me`.
 
 ## Prerequisites
 
@@ -17,8 +14,7 @@ The backend must be running and reachable. From `../api`:
 
 ```bash
 uv sync
-JWT_SECRET=dev-minigpt-secret-change-me-32-bytes DATABASE_PATH=./data/app.db \
-  uv run fastapi dev app/main.py   # serves http://localhost:8000
+uv run fastapi dev app/main.py   # serves http://localhost:8000
 ```
 
 The API already allows CORS from `http://localhost:3000`.
@@ -30,7 +26,7 @@ yarn install
 yarn dev          # http://localhost:3000
 ```
 
-Open http://localhost:3000, create an account, and start chatting.
+Open http://localhost:3000 to start chatting.
 
 ## Configuration
 
@@ -52,10 +48,9 @@ Copy `.env.example` to `.env.local` to override it.
 
 ```text
 src
-├─ app/                    # routes: / (chat), /login, /signup
+├─ app/                    # route: / (chat)
 ├─ components/ui/          # Shadcn UI primitives
 ├─ utils/                  # shared: api transport (api.ts), cn
 └─ domains/
-   ├─ Auth/                # provider, hooks, login/signup forms
    └─ Chat/                # useChat hook, message UI
 ```

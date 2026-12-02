@@ -5,13 +5,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
     PATH="/app/api/.venv/bin:${PATH}" \
-    DATABASE_PATH="/app/api/data/app.db" \
     MODEL_DEVICE="auto" \
     MODEL_CONFIG_PATH="/app/model/save/14-minigpt-input-output-sft-config.json" \
     MODEL_PATH="/app/model/save/14-minigpt-input-output-sft.pt" \
-    TOKENIZER_MODEL_PATH="/app/model/save/13-tokenizer-8192.model" \
-    GENERATION_RATE_LIMIT_REQUESTS="20" \
-    GENERATION_RATE_LIMIT_WINDOW_SECONDS="60"
+    TOKENIZER_MODEL_PATH="/app/model/save/13-tokenizer-8192.model"
 
 WORKDIR /app/api
 
@@ -24,8 +21,8 @@ RUN uv sync --frozen --no-dev --no-cache
 
 COPY app ./app
 
-RUN mkdir -p /app/api/data /app/model/save \
-    && chown -R app:app /app/api/data /app/model/save
+RUN mkdir -p /app/model/save \
+    && chown -R app:app /app/model/save
 
 USER app
 

@@ -1,5 +1,5 @@
-import { ChatScreen } from "@/domains/Chat/containers/ChatScreen";
+import { ChatContainer } from "@/domains/Chat/containers/ChatContainer";
 
 export default function HomePage() {
-  return <ChatScreen />;
+  return <ChatContainer />;
 }
